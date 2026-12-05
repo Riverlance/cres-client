@@ -53,7 +53,7 @@ yarn build
 bun run build
 ```
 
-Visualizar localmente a versão de produção (apenas uma das opções abaixo):
+Visualize a versão gerada localmente (apenas uma das opções abaixo):
 
 ```bash
 npm run preview
