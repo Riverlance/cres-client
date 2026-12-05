@@ -10,8 +10,20 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@pinia/nuxt": "^1.0.3",
+    "@primeuix/themes": "^3.0.0",
     "nuxt": "^4.7.1",
-    "vue": "^3.5.46",
-    "vue-router": "^5.5.3"
+    "pinia": "4.1.0",
+    "primevue": "5.0.6",
+    "vue": "3.5.46"
+  },
+  "devDependencies": {
+    "@primevue/nuxt-module": "^5.0.5",
+    "@tailwindcss/vite": "4.3.5",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
