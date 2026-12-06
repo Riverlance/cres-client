@@ -551,16 +551,6 @@ onUnmounted(() => {
               </div>
             </dl>
           </div>
-
-          <template #footer>
-            <Button
-              label="Fechar"
-              severity="secondary"
-              variant="outlined"
-              class="min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-              @click="resourceDetailsVisible = false"
-            />
-          </template>
         </Dialog>
       </section>
     </main>
