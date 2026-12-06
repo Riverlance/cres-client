@@ -63,11 +63,11 @@ function updateBannerParallax() {
 
   const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
   const prefersReducedMotion = reducedMotionQuery?.matches ?? false
-  const movementFactor = prefersReducedMotion ? 0.15 : 0.3
-  const maxOffset = prefersReducedMotion ? 1 : 3
+  const movementFactor = prefersReducedMotion ? 0.25 : 0.5
+  const maxOffset = prefersReducedMotion ? 2 : 4
   const scrollTop = document.scrollingElement?.scrollTop ?? window.scrollY
   const offset = Math.min((scrollTop / rootFontSize) * movementFactor, maxOffset)
-  image.style.transform = `translate3d(0, ${offset}rem, 0) scale(1.3)`
+  image.style.transform = `translate3d(0, ${offset}rem, 0)`
 }
 
 onMounted(() => {
@@ -105,7 +105,7 @@ onUnmounted(() => {
       <div class="absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/90 via-blue-950/70 to-blue-950/20" />
 
       <div class="relative">
-        <div class="border-b border-white/15 bg-green-950/85">
+        <div class="border-b border-white/15 bg-green-950/70">
           <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <a
               href="#inicio"
