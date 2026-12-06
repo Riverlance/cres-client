@@ -11,7 +11,6 @@ import Dialog from 'primevue/dialog'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
-import Select from 'primevue/select'
 import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { RANGE_WITHIN_FILTER_MODE } from '../utils/rangeFilter'
@@ -413,13 +412,12 @@ onUnmounted(() => {
             </template>
 
             <template #filter="{ filterModel, filterCallback }">
-              <InputText
-                v-model="filterModel.value"
-                type="search"
+              <CresDataTableTextFilter
+                :filter-model="filterModel"
+                :filter-callback="filterCallback"
+                column-name="título"
                 placeholder="Filtrar título"
-                aria-label="Filtrar título dos recursos"
-                class="w-full"
-                @input="filterCallback()"
+                input-id="resource-title-filter"
               />
             </template>
           </Column>
@@ -434,15 +432,13 @@ onUnmounted(() => {
             </template>
 
             <template #filter="{ filterModel, filterCallback }">
-              <Select
-                v-model="filterModel.value"
+              <CresDataTableSelectFilter
+                :filter-model="filterModel"
+                :filter-callback="filterCallback"
                 :options="themes"
+                column-name="tema"
                 placeholder="Todos os temas"
-                aria-label="Filtrar recursos por tema"
-                show-clear
-                append-to="self"
-                class="w-full"
-                @change="filterCallback()"
+                input-id="resource-theme-filter"
               />
             </template>
           </Column>
@@ -457,15 +453,13 @@ onUnmounted(() => {
             </template>
 
             <template #filter="{ filterModel, filterCallback }">
-              <Select
-                v-model="filterModel.value"
+              <CresDataTableSelectFilter
+                :filter-model="filterModel"
+                :filter-callback="filterCallback"
                 :options="mediaTypes"
+                column-name="formato"
                 placeholder="Todos os formatos"
-                aria-label="Filtrar recursos por formato"
-                show-clear
-                append-to="self"
-                class="w-full"
-                @change="filterCallback()"
+                input-id="resource-media-type-filter"
               />
             </template>
           </Column>
@@ -489,20 +483,6 @@ onUnmounted(() => {
                 value-unit="anos"
               />
             </template>
-
-            <template #filterapply="{ filterCallback }">
-              <Button
-                aria-label="Fechar filtro"
-                rounded
-                text
-                class="absolute right-2 top-2 z-10 min-h-11 min-w-11"
-                @click="filterCallback()"
-              >
-                <template #icon>
-                  <TimesIcon aria-hidden="true" />
-                </template>
-              </Button>
-            </template>
           </Column>
 
           <Column header="Licença" field="license" sortable filter :show-filter-match-modes="false" class="min-w-44">
@@ -515,15 +495,13 @@ onUnmounted(() => {
             </template>
 
             <template #filter="{ filterModel, filterCallback }">
-              <Select
-                v-model="filterModel.value"
+              <CresDataTableSelectFilter
+                :filter-model="filterModel"
+                :filter-callback="filterCallback"
                 :options="licenses"
+                column-name="licença"
                 placeholder="Todas as licenças"
-                aria-label="Filtrar recursos por licença"
-                show-clear
-                append-to="self"
-                class="w-full"
-                @change="filterCallback()"
+                input-id="resource-license-filter"
               />
             </template>
           </Column>

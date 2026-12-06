@@ -178,24 +178,17 @@ export default defineComponent({
       }
     }
 
-    function createFilterActions(scope: FilterSlotScope) {
+    function createFilterCloseButton(scope: FilterSlotScope, columnHeader: string) {
       const closeButtonIcon = ({ class: iconClass }: { class?: string }) => h(TimesIcon, { class: iconClass, 'aria-hidden': true })
-      return h('div', { class: 'flex items-center gap-2' }, [
-        h(Button, {
-          label: 'Aplicar',
-          class: 'min-h-11',
-          onClick: () => scope.filterCallback()
-        }),
-        h(Button, {
-          'aria-label': 'Aplicar alterações e fechar filtro',
-          rounded: true,
-          text: true,
-          class: 'absolute right-2 top-2 z-10 min-h-11 min-w-11',
-          onClick: () => scope.filterCallback()
-        }, {
-          icon: closeButtonIcon
-        })
-      ])
+      return h(Button, {
+        'aria-label': `Fechar filtro da coluna ${columnHeader}`,
+        rounded: true,
+        text: true,
+        class: 'absolute right-2 top-2 z-10 min-h-11 min-w-11',
+        onClick: () => scope.filterCallback()
+      }, {
+        icon: closeButtonIcon
+      })
     }
 
     function transformColumnVNode(vnode: VNode): VNode {
@@ -217,7 +210,7 @@ export default defineComponent({
       const customFilterHeader = columnSlots.filterheader
       const customFilterApply = columnSlots.filterapply
       const header = String(vnode.props?.header ?? '')
-      const transformedColumn = cloneVNode(vnode)
+      const transformedColumn = cloneVNode(vnode, { showClearButton: false, showApplyButton: true })
 
       transformedColumn.children = {
         ...columnSlots,
@@ -226,7 +219,7 @@ export default defineComponent({
         }, customFilterHeader
           ? customFilterHeader(scope)
           : h('span', { class: 'min-w-0 truncate font-semibold text-slate-800' }, header)),
-        filterapply: customFilterApply ?? ((scope: FilterSlotScope) => createFilterActions(scope))
+        filterapply: customFilterApply ?? ((scope: FilterSlotScope) => createFilterCloseButton(scope, header))
       }
 
       return transformedColumn
