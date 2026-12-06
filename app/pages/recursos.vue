@@ -401,9 +401,9 @@ onUnmounted(() => {
                 target="_blank"
                 rel="noopener noreferrer"
                 :aria-label="`Abrir ${data.title}, link demonstrativo, em nova aba`"
-                class="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-blue-800 underline underline-offset-4 hover:text-blue-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                class="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-blue-800 hover:text-blue-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
               >
-                Acessar recurso
+                <span class="underline underline-offset-4">Acessar recurso</span>
                 <span class="font-material text-sm" aria-hidden="true">open_in_new</span>
               </a>
             </template>
