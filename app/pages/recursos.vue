@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { FilterMatchMode } from '@primevue/core/api'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
@@ -163,9 +163,14 @@ const mediaTypes = [...new Set(sampleResources.map((resource) => resource.mediaT
 const resources = ref<Resource[]>([...sampleResources])
 const isLoading = ref(true)
 const pageSize = ref(8)
+const firstRecord = ref(0)
 const rowsPerPageOptions = [8, 12, 24]
 const jumpToPageInput = ref('')
 let loadingTimer: ReturnType<typeof setTimeout> | undefined
+
+watch(firstRecord, () => {
+  jumpToPageInput.value = ''
+})
 
 const createFilters = (): ResourceFilters => ({
   global: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -180,6 +185,17 @@ const hasActiveFilters = computed(() => Boolean(filters.value.global.value || fi
 
 function resetFilters() {
   filters.value = createFilters()
+  resetPage()
+}
+
+function resetPage() {
+  firstRecord.value = 0
+  jumpToPageInput.value = ''
+}
+
+function changePageSize(value: number) {
+  pageSize.value = value
+  resetPage()
 }
 
 function jumpToPage(event: Event, pageCount: number, changePageCallback: (value: number) => void) {
@@ -192,8 +208,8 @@ function jumpToPage(event: Event, pageCount: number, changePageCallback: (value:
 
   const safePageCount = Math.max(pageCount, 1)
   const nextPage = Math.max(1, Math.min(safePageCount, normalized))
-  jumpToPageInput.value = String(nextPage)
   changePageCallback(nextPage - 1)
+  jumpToPageInput.value = ''
 }
 
 const displayPageCount = (pageCount: number) => Math.max(pageCount, 1)
@@ -218,7 +234,7 @@ onUnmounted(() => {
       href="#conteudo"
       label="Ir para o conteúdo principal"
       link
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-blue-800 focus:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-blue-800 focus:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
     />
 
     <header>
@@ -251,6 +267,7 @@ onUnmounted(() => {
             sort-mode="multiple"
             removable-sort
             paginator
+            v-model:first="firstRecord"
             v-model:rows="pageSize"
             filter-display="menu"
             :global-filter-fields="globalFilterFields"
@@ -280,15 +297,16 @@ onUnmounted(() => {
             >
               <div class="flex w-full flex-wrap items-center justify-between gap-3 px-3 py-3">
                 <span class="text-sm text-slate-700" role="status" aria-live="polite" aria-atomic="true">
-                  Mostrando {{ totalRecords === 0 ? 0 : first }} a {{ last }} de {{ totalRecords }} recursos
+                  Mostrando {{ totalRecords === 0 ? 0 : first }} a {{ last }} de {{ totalRecords }} {{ totalRecords === 1 ? 'recurso' : 'recursos' }}
                 </span>
 
                 <div class="flex flex-wrap items-center gap-2">
                   <Select
-                    v-model="pageSize"
+                    :model-value="pageSize"
                     :options="rowsPerPageOptions"
                     aria-label="Recursos por página"
                     class="w-24"
+                    @update:model-value="changePageSize"
                   />
                   <Button icon="pi pi-angle-double-left" aria-label="Primeira página" rounded text :disabled="page <= 0" class="min-h-11 min-w-11" @click="firstPageCallback" />
                   <Button icon="pi pi-angle-left" aria-label="Página anterior" rounded text :disabled="page <= 0" class="min-h-11 min-w-11" @click="prevPageCallback" />
@@ -335,6 +353,7 @@ onUnmounted(() => {
                       placeholder="Buscar nos recursos"
                       aria-label="Buscar por título, descrição, tema, formato, faixa etária ou licença"
                       class="w-full"
+                      @input="resetPage"
                     />
                   </IconField>
                 </div>

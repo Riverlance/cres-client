@@ -63,8 +63,8 @@ function updateBannerParallax() {
 
   const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
   const prefersReducedMotion = reducedMotionQuery?.matches ?? false
-  const movementFactor = prefersReducedMotion ? 0.25 : 0.5
-  const maxOffset = prefersReducedMotion ? 2 : 4
+  const movementFactor = prefersReducedMotion ? 0 : 0.5
+  const maxOffset = prefersReducedMotion ? 0 : 4
   const scrollTop = document.scrollingElement?.scrollTop ?? window.scrollY
   const offset = Math.min((scrollTop / rootFontSize) * movementFactor, maxOffset)
   image.style.transform = `translate3d(0, ${offset}rem, 0)`
@@ -90,7 +90,7 @@ onUnmounted(() => {
       href="#conteudo"
       label="Ir para o conteúdo principal"
       link
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-blue-800 focus:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-blue-800 focus:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
     />
 
     <header class="relative isolate overflow-hidden bg-blue-950 text-white">

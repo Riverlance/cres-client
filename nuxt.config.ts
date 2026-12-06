@@ -58,6 +58,42 @@ export default defineNuxtConfig({
   },
   primevue: {
     options: {
+      locale: {
+        startsWith: 'Começa com',
+        contains: 'Contém',
+        notContains: 'Não contém',
+        endsWith: 'Termina com',
+        equals: 'Igual a',
+        notEquals: 'Diferente de',
+        noFilter: 'Sem filtro',
+        lt: 'Menor que',
+        lte: 'Menor ou igual a',
+        gt: 'Maior que',
+        gte: 'Maior ou igual a',
+        clear: 'Limpar',
+        apply: 'Aplicar',
+        matchAll: 'Corresponder a todos',
+        matchAny: 'Corresponder a qualquer',
+        addRule: 'Adicionar regra',
+        removeRule: 'Remover regra',
+        filterOperator: 'Operador do filtro',
+        filterConstraint: 'Regra do filtro',
+        fileSizeTypes: ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
+        dayNames: ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'],
+        dayNamesShort: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
+        dayNamesMin: ['Do', 'Se', 'Te', 'Qa', 'Qi', 'Se', 'Sa'],
+        monthNames: ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'],
+        monthNamesShort: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+        emptyFilterMessage: 'Nenhum resultado encontrado',
+        emptySearchMessage: 'Nenhum resultado encontrado',
+        emptyMessage: 'Nenhuma opção disponível',
+        aria: {
+          showFilterMenu: 'Abrir filtros da coluna',
+          hideFilterMenu: 'Fechar filtros da coluna',
+          filterOperator: 'Operador do filtro',
+          filterConstraint: 'Regra do filtro'
+        }
+      },
       theme: {
         preset: CresPreset,
         options: {
