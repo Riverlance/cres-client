@@ -198,6 +198,31 @@ function changePageSize(value: number) {
   resetPage()
 }
 
+function keepFocusedCellVisible(event: FocusEvent) {
+  const target = event.target
+
+  if (!(target instanceof HTMLElement) || !target.closest('th, td')) {
+    return
+  }
+
+  const scrollArea = target.closest<HTMLElement>('.p-datatable-table-container')
+
+  if (!scrollArea) {
+    return
+  }
+
+  const targetBounds = target.getBoundingClientRect()
+  const scrollBounds = scrollArea.getBoundingClientRect()
+  const scrollStart = scrollBounds.left + scrollArea.clientLeft
+  const scrollEnd = scrollStart + scrollArea.clientWidth
+
+  if (targetBounds.left < scrollStart) {
+    scrollArea.scrollLeft += targetBounds.left - scrollStart
+  } else if (targetBounds.right > scrollEnd && !(targetBounds.width > scrollArea.clientWidth && targetBounds.left <= scrollStart)) {
+    scrollArea.scrollLeft += targetBounds.right - scrollEnd
+  }
+}
+
 function jumpToPage(event: Event, pageCount: number, changePageCallback: (value: number) => void) {
   const target = event.target as HTMLInputElement
   const normalized = Number.parseInt(target.value, 10)
@@ -257,7 +282,7 @@ onUnmounted(() => {
           Carregando recursos.
         </p>
 
-        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" @focusin="keepFocusedCellVisible">
           <DataTable
             v-model:filters="filters"
             :value="resources"
