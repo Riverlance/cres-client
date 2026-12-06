@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { FilterMatchMode } from '@primevue/core/api'
 import FilterSlashIcon from '@primevue/icons/filterslash'
 import SearchIcon from '@primevue/icons/search'
@@ -12,6 +12,7 @@ import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
+import { RANGE_WITHIN_FILTER_MODE } from '../utils/rangeFilter'
 
 useSeoMeta({
   title: 'Recursos | CRES',
@@ -34,6 +35,7 @@ interface ResourceFilters extends DataTableFilterMeta {
   title: DataTableFilterMetaData
   theme: DataTableFilterMetaData
   mediaType: DataTableFilterMetaData
+  ageRange: DataTableFilterMetaData
 }
 
 const sampleResources: Resource[] = [
@@ -162,6 +164,7 @@ const sampleResources: Resource[] = [
 const themes = [...new Set(sampleResources.map((resource) => resource.theme))]
 const mediaTypes = [...new Set(sampleResources.map((resource) => resource.mediaType))]
 const resources = ref<Resource[]>([...sampleResources])
+const ageRangeValues = computed(() => resources.value.map((resource) => resource.ageRange))
 const isLoading = ref(true)
 const pageSize = ref(8)
 const firstRecord = ref(0)
@@ -172,12 +175,13 @@ const createFilters = (): ResourceFilters => ({
   global: { value: null, matchMode: FilterMatchMode.CONTAINS },
   title: { value: null, matchMode: FilterMatchMode.CONTAINS },
   theme: { value: null, matchMode: FilterMatchMode.EQUALS },
-  mediaType: { value: null, matchMode: FilterMatchMode.EQUALS }
+  mediaType: { value: null, matchMode: FilterMatchMode.EQUALS },
+  ageRange: { value: null, matchMode: RANGE_WITHIN_FILTER_MODE }
 })
 
 const filters = ref<ResourceFilters>(createFilters())
 const globalFilterFields: (keyof Resource)[] = ['title', 'description', 'theme', 'mediaType', 'ageRange', 'license']
-const hasActiveFilters = computed(() => Boolean(filters.value.global.value || filters.value.title.value || filters.value.theme.value || filters.value.mediaType.value))
+const hasActiveFilters = computed(() => Boolean(filters.value.global.value || filters.value.title.value || filters.value.theme.value || filters.value.mediaType.value || filters.value.ageRange?.value))
 
 function resetFilters() {
   filters.value = createFilters()
@@ -255,7 +259,7 @@ onUnmounted(() => {
           striped-rows
           scrollable
           state-storage="session"
-          state-key="cres-resources-table-state-v1"
+          state-key="cres-resources-table-state-v4"
           table-class="min-w-[76rem]"
           :table-props="{ 'aria-label': 'Lista de recursos educacionais' }"
           class="resources-table"
@@ -374,13 +378,24 @@ onUnmounted(() => {
             </template>
           </Column>
 
-          <Column header="Faixa etária" field="ageRange" sortable class="min-w-40">
+          <Column header="Faixa etária" field="ageRange" sortable filter :filter-match-mode="RANGE_WITHIN_FILTER_MODE" :show-filter-match-modes="false" class="min-w-52">
             <template #body="{ data }">
               <span class="text-slate-800">{{ data.ageRange }}</span>
             </template>
 
             <template #loading>
               <Skeleton width="6.5rem" height="0.9rem" aria-hidden="true" />
+            </template>
+
+            <template #filter="{ filterModel, filterCallback }">
+              <CresRangeFilter
+                :values="ageRangeValues"
+                :filter-model="filterModel"
+                :filter-callback="filterCallback"
+                minimum-label="Idade mínima"
+                maximum-label="Idade máxima"
+                value-unit="anos"
+              />
             </template>
           </Column>
 

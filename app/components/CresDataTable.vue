@@ -30,6 +30,10 @@ interface PaginatorSlotProps {
   changePageCallback: (value: number) => void
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 export default defineComponent({
   name: 'CresDataTable',
   inheritAttrs: false,
@@ -67,8 +71,9 @@ export default defineComponent({
       default: 'Ir para a página'
     }
   },
-  emits: ['update:first', 'update:rows'],
+  emits: ['update:first', 'update:rows', 'update:filters'],
   setup(props, { attrs, emit, expose, slots }) {
+    const initialFilters = isRecord(attrs.filters) ? { ...attrs.filters } : {}
     const internalFirst = ref(0)
     const internalRows = ref(10)
     const firstModel = computed({
@@ -121,6 +126,23 @@ export default defineComponent({
 
     function displayPageCount(pageCount: number) {
       return Math.max(pageCount, 1)
+    }
+
+    function mergeFilterMetadata(nextFilters: unknown) {
+      const next = isRecord(nextFilters) ? nextFilters : {}
+      const merged = { ...initialFilters }
+
+      for (const [field, filter] of Object.entries(next)) {
+        const initialFilter = initialFilters[field]
+
+        if (isRecord(initialFilter)) {
+          merged[field] = isRecord(filter) ? { ...initialFilter, ...filter } : initialFilter
+        } else {
+          merged[field] = filter
+        }
+      }
+
+      return merged
     }
 
     expose({ resetPageInput })
@@ -301,6 +323,9 @@ export default defineComponent({
       },
       'onUpdate:rows': (value: number) => {
         rowsModel.value = value
+      },
+      'onUpdate:filters': (value: unknown) => {
+        emit('update:filters', mergeFilterMetadata(value))
       }
     }, createDataTableSlots())])
   }
