@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cloneVNode, computed, defineComponent, Fragment, h, ref, watch, type Component, type PropType, type Slots, type VNode, type VNodeChild } from 'vue'
+import { cloneVNode, computed, defineComponent, Fragment, h, ref, useId, watch, type Component, type PropType, type Slots, type VNode, type VNodeChild } from 'vue'
 import AngleDoubleLeftIcon from '@primevue/icons/angledoubleleft'
 import AngleDoubleRightIcon from '@primevue/icons/angledoubleright'
 import AngleLeftIcon from '@primevue/icons/angleleft'
@@ -73,6 +73,7 @@ export default defineComponent({
   },
   emits: ['update:first', 'update:rows', 'update:filters'],
   setup(props, { attrs, emit, expose, slots }) {
+    const pageSizeLabelId = useId()
     const initialFilters = isRecord(attrs.filters) ? { ...attrs.filters } : {}
     const internalFirst = ref(0)
     const internalRows = ref(10)
@@ -266,13 +267,16 @@ export default defineComponent({
           'aria-atomic': 'true'
         }, summary),
         h('div', { class: 'flex flex-wrap items-center gap-2' }, [
-          h(Select, {
-            modelValue: paginator.rows,
-            options: props.rowsPerPageOptions,
-            'aria-label': props.pageSizeLabel,
-            class: 'w-24',
-            'onUpdate:modelValue': (value: number) => changeRows(value, paginator.rowChangeCallback)
-          }),
+          h('div', { class: 'flex items-center gap-2' }, [
+            h('span', { id: pageSizeLabelId, class: 'text-sm text-slate-700' }, props.pageSizeLabel),
+            h(Select, {
+              modelValue: paginator.rows,
+              options: props.rowsPerPageOptions,
+              'aria-labelledby': pageSizeLabelId,
+              class: 'w-24',
+              'onUpdate:modelValue': (value: number) => changeRows(value, paginator.rowChangeCallback)
+            })
+          ]),
           renderPageButton('Primeira página', paginator.page <= 0, AngleDoubleLeftIcon, paginator.firstPageCallback),
           renderPageButton('Página anterior', paginator.page <= 0, AngleLeftIcon, paginator.prevPageCallback),
           h('span', { class: 'min-w-24 text-center text-sm text-slate-700' }, `Página ${paginator.page + 1} de ${displayPageCount(pageCount)}`),
