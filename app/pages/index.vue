@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue'
 import ArrowUpIcon from '@primevue/icons/arrowup'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
@@ -49,6 +50,37 @@ const projectDetails = [
     icon: 'hub'
   }
 ]
+
+const bannerImage = ref<HTMLImageElement | null>(null)
+let reducedMotionQuery: MediaQueryList | undefined
+
+function updateBannerParallax() {
+  const image = bannerImage.value
+
+  if (!image) {
+    return
+  }
+
+  const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const prefersReducedMotion = reducedMotionQuery?.matches ?? false
+  const movementFactor = prefersReducedMotion ? 0.15 : 0.3
+  const maxOffset = prefersReducedMotion ? 1 : 3
+  const scrollTop = document.scrollingElement?.scrollTop ?? window.scrollY
+  const offset = Math.min((scrollTop / rootFontSize) * movementFactor, maxOffset)
+  image.style.transform = `translate3d(0, ${offset}rem, 0) scale(1.3)`
+}
+
+onMounted(() => {
+  reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  window.addEventListener('scroll', updateBannerParallax, { passive: true })
+  reducedMotionQuery.addEventListener('change', updateBannerParallax)
+  updateBannerParallax()
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', updateBannerParallax)
+  reducedMotionQuery?.removeEventListener('change', updateBannerParallax)
+})
 </script>
 
 <template>
@@ -63,11 +95,12 @@ const projectDetails = [
 
     <header class="relative isolate overflow-hidden bg-blue-950 text-white">
       <img
+        ref="bannerImage"
         src="/images/cres-header.jpeg"
         alt=""
         aria-hidden="true"
         fetchpriority="high"
-        class="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+        class="absolute inset-0 -z-20 h-full w-full object-cover object-center will-change-transform"
       >
       <div class="absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/90 via-blue-950/70 to-blue-950/20" />
 
