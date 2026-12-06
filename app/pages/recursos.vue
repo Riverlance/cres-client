@@ -3,7 +3,6 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { FilterMatchMode } from '@primevue/core/api'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
-import DataTable from 'primevue/datatable'
 import type { DataTableFilterMeta, DataTableFilterMetaData } from 'primevue/datatable'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
@@ -198,31 +197,6 @@ function changePageSize(value: number) {
   resetPage()
 }
 
-function keepFocusedCellVisible(event: FocusEvent) {
-  const target = event.target
-
-  if (!(target instanceof HTMLElement) || !target.closest('th, td')) {
-    return
-  }
-
-  const scrollArea = target.closest<HTMLElement>('.p-datatable-table-container')
-
-  if (!scrollArea) {
-    return
-  }
-
-  const targetBounds = target.getBoundingClientRect()
-  const scrollBounds = scrollArea.getBoundingClientRect()
-  const scrollStart = scrollBounds.left + scrollArea.clientLeft
-  const scrollEnd = scrollStart + scrollArea.clientWidth
-
-  if (targetBounds.left < scrollStart) {
-    scrollArea.scrollLeft += targetBounds.left - scrollStart
-  } else if (targetBounds.right > scrollEnd && !(targetBounds.width > scrollArea.clientWidth && targetBounds.left <= scrollStart)) {
-    scrollArea.scrollLeft += targetBounds.right - scrollEnd
-  }
-}
-
 function jumpToPage(event: Event, pageCount: number, changePageCallback: (value: number) => void) {
   const target = event.target as HTMLInputElement
   const normalized = Number.parseInt(target.value, 10)
@@ -282,229 +256,227 @@ onUnmounted(() => {
           Carregando recursos.
         </p>
 
-        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" @focusin="keepFocusedCellVisible">
-          <DataTable
-            v-model:filters="filters"
-            :value="resources"
-            data-key="id"
-            resizable-columns
-            column-resize-mode="fit"
-            sort-mode="multiple"
-            removable-sort
-            paginator
-            v-model:first="firstRecord"
-            v-model:rows="pageSize"
-            filter-display="menu"
-            :global-filter-fields="globalFilterFields"
-            :loading="isLoading"
-            filter-locale="pt-BR"
-            striped-rows
-            scrollable
-            state-storage="session"
-            state-key="cres-resources-table-state-v1"
-            table-class="min-w-[76rem]"
-            :table-props="{ 'aria-label': 'Lista de recursos educacionais' }"
-            class="resources-table"
+        <CresDataTable
+          v-model:filters="filters"
+          :value="resources"
+          data-key="id"
+          resizable-columns
+          column-resize-mode="fit"
+          sort-mode="multiple"
+          removable-sort
+          paginator
+          v-model:first="firstRecord"
+          v-model:rows="pageSize"
+          filter-display="menu"
+          :global-filter-fields="globalFilterFields"
+          :loading="isLoading"
+          filter-locale="pt-BR"
+          striped-rows
+          scrollable
+          state-storage="session"
+          state-key="cres-resources-table-state-v1"
+          table-class="min-w-[76rem]"
+          :table-props="{ 'aria-label': 'Lista de recursos educacionais' }"
+          class="resources-table"
+        >
+          <template
+            #paginatorcontainer="{
+              page,
+              pageCount = 0,
+              firstPageCallback,
+              prevPageCallback,
+              nextPageCallback,
+              lastPageCallback,
+              totalRecords = 0,
+              first,
+              last,
+              changePageCallback,
+            }"
           >
-            <template
-              #paginatorcontainer="{
-                page,
-                pageCount = 0,
-                firstPageCallback,
-                prevPageCallback,
-                nextPageCallback,
-                lastPageCallback,
-                totalRecords = 0,
-                first,
-                last,
-                changePageCallback,
-              }"
-            >
-              <div class="flex w-full flex-wrap items-center justify-between gap-3 px-3 py-3">
-                <span class="text-sm text-slate-700" role="status" aria-live="polite" aria-atomic="true">
-                  Mostrando {{ totalRecords === 0 ? 0 : first }} a {{ last }} de {{ totalRecords }} {{ totalRecords === 1 ? 'recurso' : 'recursos' }}
-                </span>
+            <div class="flex w-full flex-wrap items-center justify-between gap-3 px-3 py-3">
+              <span class="text-sm text-slate-700" role="status" aria-live="polite" aria-atomic="true">
+                Mostrando {{ totalRecords === 0 ? 0 : first }} a {{ last }} de {{ totalRecords }} {{ totalRecords === 1 ? 'recurso' : 'recursos' }}
+              </span>
 
-                <div class="flex flex-wrap items-center gap-2">
-                  <Select
-                    :model-value="pageSize"
-                    :options="rowsPerPageOptions"
-                    aria-label="Recursos por página"
-                    class="w-24"
-                    @update:model-value="changePageSize"
-                  />
-                  <Button icon="pi pi-angle-double-left" aria-label="Primeira página" rounded text :disabled="page <= 0" class="min-h-11 min-w-11" @click="firstPageCallback" />
-                  <Button icon="pi pi-angle-left" aria-label="Página anterior" rounded text :disabled="page <= 0" class="min-h-11 min-w-11" @click="prevPageCallback" />
-                  <span class="min-w-24 text-center text-sm text-slate-700">Página {{ page + 1 }} de {{ displayPageCount(pageCount) }}</span>
-                  <Button icon="pi pi-angle-right" aria-label="Próxima página" rounded text :disabled="page >= pageCount - 1" class="min-h-11 min-w-11" @click="nextPageCallback" />
-                  <Button icon="pi pi-angle-double-right" aria-label="Última página" rounded text :disabled="page >= pageCount - 1" class="min-h-11 min-w-11" @click="lastPageCallback" />
-                  <InputText
-                    v-model="jumpToPageInput"
-                    type="number"
-                    inputmode="numeric"
-                    :min="1"
-                    :max="displayPageCount(pageCount)"
-                    placeholder="Página"
-                    aria-label="Ir para a página"
-                    class="w-24"
-                    @keyup.enter="jumpToPage($event, pageCount, changePageCallback)"
-                    @blur="jumpToPage($event, pageCount, changePageCallback)"
-                  />
-                </div>
-              </div>
-            </template>
-
-            <template #header>
-              <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                <div class="flex flex-wrap items-center gap-2">
-                  <Button
-                    label="Limpar filtros"
-                    icon="pi pi-filter-slash"
-                    severity="secondary"
-                    variant="outlined"
-                    :disabled="!hasActiveFilters"
-                    @click="resetFilters"
-                  />
-                </div>
-
-                <div class="flex w-full min-w-0 items-center gap-2 lg:w-96 lg:flex-none">
-                  <IconField class="w-full min-w-0">
-                    <InputIcon>
-                      <i class="pi pi-search" aria-hidden="true" />
-                    </InputIcon>
-                    <InputText
-                      v-model="filters.global.value"
-                      type="search"
-                      placeholder="Buscar nos recursos"
-                      aria-label="Buscar por título, descrição, tema, formato, faixa etária ou licença"
-                      class="w-full"
-                      @input="resetPage"
-                    />
-                  </IconField>
-                </div>
-              </div>
-            </template>
-
-            <template #empty>
-              <div class="py-8 text-center text-slate-700">
-                Nenhum recurso encontrado. Altere a busca ou os filtros.
-              </div>
-            </template>
-
-            <Column header="Recurso" field="title" sortable filter :show-filter-match-modes="false" class="min-w-80">
-              <template #body="{ data }">
-                <div class="flex flex-col gap-1 py-1">
-                  <span class="font-semibold text-slate-900">{{ data.title }}</span>
-                  <span class="text-sm leading-6 text-slate-700">{{ data.description }}</span>
-                </div>
-              </template>
-
-              <template #loading>
-                <div class="flex flex-col gap-2" aria-hidden="true">
-                  <Skeleton width="72%" height="1rem" />
-                  <Skeleton width="94%" height="0.9rem" />
-                  <Skeleton width="64%" height="0.9rem" />
-                </div>
-              </template>
-
-              <template #filter="{ filterModel, filterCallback }">
+              <div class="flex flex-wrap items-center gap-2">
+                <Select
+                  :model-value="pageSize"
+                  :options="rowsPerPageOptions"
+                  aria-label="Recursos por página"
+                  class="w-24"
+                  @update:model-value="changePageSize"
+                />
+                <Button icon="pi pi-angle-double-left" aria-label="Primeira página" rounded text :disabled="page <= 0" class="min-h-11 min-w-11" @click="firstPageCallback" />
+                <Button icon="pi pi-angle-left" aria-label="Página anterior" rounded text :disabled="page <= 0" class="min-h-11 min-w-11" @click="prevPageCallback" />
+                <span class="min-w-24 text-center text-sm text-slate-700">Página {{ page + 1 }} de {{ displayPageCount(pageCount) }}</span>
+                <Button icon="pi pi-angle-right" aria-label="Próxima página" rounded text :disabled="page >= pageCount - 1" class="min-h-11 min-w-11" @click="nextPageCallback" />
+                <Button icon="pi pi-angle-double-right" aria-label="Última página" rounded text :disabled="page >= pageCount - 1" class="min-h-11 min-w-11" @click="lastPageCallback" />
                 <InputText
-                  v-model="filterModel.value"
-                  type="search"
-                  placeholder="Filtrar título"
-                  aria-label="Filtrar recursos por título"
-                  class="w-full"
-                  @input="filterCallback()"
+                  v-model="jumpToPageInput"
+                  type="number"
+                  inputmode="numeric"
+                  :min="1"
+                  :max="displayPageCount(pageCount)"
+                  placeholder="Página"
+                  aria-label="Ir para a página"
+                  class="w-24"
+                  @keyup.enter="jumpToPage($event, pageCount, changePageCallback)"
+                  @blur="jumpToPage($event, pageCount, changePageCallback)"
                 />
-              </template>
-            </Column>
+              </div>
+            </div>
+          </template>
 
-            <Column header="Tema" field="theme" sortable filter :show-filter-match-modes="false" class="min-w-56">
-              <template #body="{ data }">
-                <span class="text-slate-800">{{ data.theme }}</span>
-              </template>
-
-              <template #loading>
-                <Skeleton width="82%" height="0.9rem" aria-hidden="true" />
-              </template>
-
-              <template #filter="{ filterModel, filterCallback }">
-                <Select
-                  v-model="filterModel.value"
-                  :options="themes"
-                  placeholder="Todos os temas"
-                  aria-label="Filtrar recursos por tema"
-                  show-clear
-                  append-to="self"
-                  class="w-full"
-                  @change="filterCallback()"
+          <template #header>
+            <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div class="flex flex-wrap items-center gap-2">
+                <Button
+                  label="Limpar filtros"
+                  icon="pi pi-filter-slash"
+                  severity="secondary"
+                  variant="outlined"
+                  :disabled="!hasActiveFilters"
+                  @click="resetFilters"
                 />
-              </template>
-            </Column>
+              </div>
 
-            <Column header="Formato" field="mediaType" sortable filter :show-filter-match-modes="false" class="min-w-44">
-              <template #body="{ data }">
-                <Tag :value="data.mediaType" severity="info" />
-              </template>
+              <div class="flex w-full min-w-0 items-center gap-2 lg:w-96 lg:flex-none">
+                <IconField class="w-full min-w-0">
+                  <InputIcon>
+                    <i class="pi pi-search" aria-hidden="true" />
+                  </InputIcon>
+                  <InputText
+                    v-model="filters.global.value"
+                    type="search"
+                    placeholder="Buscar nos recursos"
+                    aria-label="Buscar por título, descrição, tema, formato, faixa etária ou licença"
+                    class="w-full"
+                    @input="resetPage"
+                  />
+                </IconField>
+              </div>
+            </div>
+          </template>
 
-              <template #loading>
-                  <Skeleton width="5.5rem" height="1.6rem" aria-hidden="true" />
-              </template>
+          <template #empty>
+            <div class="py-8 text-center text-slate-700">
+              Nenhum recurso encontrado. Altere a busca ou os filtros.
+            </div>
+          </template>
 
-              <template #filter="{ filterModel, filterCallback }">
-                <Select
-                  v-model="filterModel.value"
-                  :options="mediaTypes"
-                  placeholder="Todos os formatos"
-                  aria-label="Filtrar recursos por formato"
-                  show-clear
-                  append-to="self"
-                  class="w-full"
-                  @change="filterCallback()"
-                />
-              </template>
-            </Column>
+          <Column header="Recurso" field="title" sortable filter :show-filter-match-modes="false" class="min-w-80">
+            <template #body="{ data }">
+              <div class="flex flex-col gap-1 py-1">
+                <span class="font-semibold text-slate-900">{{ data.title }}</span>
+                <span class="text-sm leading-6 text-slate-700">{{ data.description }}</span>
+              </div>
+            </template>
 
-            <Column header="Faixa etária" field="ageRange" sortable class="min-w-40">
-              <template #body="{ data }">
-                <span class="text-slate-800">{{ data.ageRange }}</span>
-              </template>
+            <template #loading>
+              <div class="flex flex-col gap-2" aria-hidden="true">
+                <Skeleton width="72%" height="1rem" />
+                <Skeleton width="94%" height="0.9rem" />
+                <Skeleton width="64%" height="0.9rem" />
+              </div>
+            </template>
 
-              <template #loading>
-                <Skeleton width="6.5rem" height="0.9rem" aria-hidden="true" />
-              </template>
-            </Column>
+            <template #filter="{ filterModel, filterCallback }">
+              <InputText
+                v-model="filterModel.value"
+                type="search"
+                placeholder="Filtrar título"
+                aria-label="Filtrar recursos por título"
+                class="w-full"
+                @input="filterCallback()"
+              />
+            </template>
+          </Column>
 
-            <Column header="Licença" field="license" sortable class="min-w-44">
-              <template #body="{ data }">
-                <span class="text-sm text-slate-800">{{ data.license }}</span>
-              </template>
+          <Column header="Tema" field="theme" sortable filter :show-filter-match-modes="false" class="min-w-56">
+            <template #body="{ data }">
+              <span class="text-slate-800">{{ data.theme }}</span>
+            </template>
 
-              <template #loading>
-                <Skeleton width="6.5rem" height="0.9rem" aria-hidden="true" />
-              </template>
-            </Column>
+            <template #loading>
+              <Skeleton width="82%" height="0.9rem" aria-hidden="true" />
+            </template>
 
-            <Column header="Link" class="min-w-40">
-              <template #body="{ data }">
-                <a
-                  :href="data.link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  :aria-label="`Abrir ${data.title}, link demonstrativo, em nova aba`"
-                  class="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-blue-800 underline underline-offset-4 hover:text-blue-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-                >
-                  Acessar recurso
-                  <i class="pi pi-arrow-up-right text-sm" aria-hidden="true" />
-                </a>
-              </template>
+            <template #filter="{ filterModel, filterCallback }">
+              <Select
+                v-model="filterModel.value"
+                :options="themes"
+                placeholder="Todos os temas"
+                aria-label="Filtrar recursos por tema"
+                show-clear
+                append-to="self"
+                class="w-full"
+                @change="filterCallback()"
+              />
+            </template>
+          </Column>
 
-              <template #loading>
-                <Skeleton width="7.5rem" height="0.9rem" aria-hidden="true" />
-              </template>
-            </Column>
-          </DataTable>
-        </div>
+          <Column header="Formato" field="mediaType" sortable filter :show-filter-match-modes="false" class="min-w-44">
+            <template #body="{ data }">
+              <Tag :value="data.mediaType" severity="info" />
+            </template>
+
+            <template #loading>
+                <Skeleton width="5.5rem" height="1.6rem" aria-hidden="true" />
+            </template>
+
+            <template #filter="{ filterModel, filterCallback }">
+              <Select
+                v-model="filterModel.value"
+                :options="mediaTypes"
+                placeholder="Todos os formatos"
+                aria-label="Filtrar recursos por formato"
+                show-clear
+                append-to="self"
+                class="w-full"
+                @change="filterCallback()"
+              />
+            </template>
+          </Column>
+
+          <Column header="Faixa etária" field="ageRange" sortable class="min-w-40">
+            <template #body="{ data }">
+              <span class="text-slate-800">{{ data.ageRange }}</span>
+            </template>
+
+            <template #loading>
+              <Skeleton width="6.5rem" height="0.9rem" aria-hidden="true" />
+            </template>
+          </Column>
+
+          <Column header="Licença" field="license" sortable class="min-w-44">
+            <template #body="{ data }">
+              <span class="text-sm text-slate-800">{{ data.license }}</span>
+            </template>
+
+            <template #loading>
+              <Skeleton width="6.5rem" height="0.9rem" aria-hidden="true" />
+            </template>
+          </Column>
+
+          <Column header="Link" class="min-w-40">
+            <template #body="{ data }">
+              <a
+                :href="data.link"
+                target="_blank"
+                rel="noopener noreferrer"
+                :aria-label="`Abrir ${data.title}, link demonstrativo, em nova aba`"
+                class="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-blue-800 underline underline-offset-4 hover:text-blue-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              >
+                Acessar recurso
+                <i class="pi pi-arrow-up-right text-sm" aria-hidden="true" />
+              </a>
+            </template>
+
+            <template #loading>
+              <Skeleton width="7.5rem" height="0.9rem" aria-hidden="true" />
+            </template>
+          </Column>
+        </CresDataTable>
       </section>
     </main>
   </div>
