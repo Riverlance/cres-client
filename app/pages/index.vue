@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import ArrowUpIcon from '@primevue/icons/arrowup'
-import SearchIcon from '@primevue/icons/search'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
-import InputText from 'primevue/inputtext'
 import Tag from 'primevue/tag'
 
 useSeoMeta({
@@ -52,47 +49,6 @@ const projectDetails = [
     icon: 'hub'
   }
 ]
-
-const topicSearch = ref('')
-const submittedSearch = ref('')
-
-function normalizeSearch(value: string) {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR')
-}
-
-const filteredTopics = computed(() => {
-  const query = normalizeSearch(submittedSearch.value)
-
-  if (!query) {
-    return topics
-  }
-
-  return topics.filter((topic) => normalizeSearch(`${topic.title} ${topic.description}`).includes(query))
-})
-
-const searchSummary = computed(() => {
-  if (!submittedSearch.value) {
-    return ''
-  }
-
-  if (filteredTopics.value.length === 0) {
-    return `Nenhum tema encontrado para “${submittedSearch.value}”.`
-  }
-
-  const count = filteredTopics.value.length
-  const label = count === 1 ? 'tema encontrado' : 'temas encontrados'
-
-  return `${count} ${label} para “${submittedSearch.value}”.`
-})
-
-function submitTopicSearch() {
-  submittedSearch.value = topicSearch.value.trim()
-}
-
-function clearTopicSearch() {
-  topicSearch.value = ''
-  submittedSearch.value = ''
-}
 </script>
 
 <template>
@@ -149,49 +105,6 @@ function clearTopicSearch() {
     </header>
 
     <main id="conteudo" tabindex="-1" class="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-5xl pb-8 pt-6">
-        <form
-          role="search"
-          aria-label="Buscar temas de sustentabilidade"
-          class="rounded-xl border border-slate-200 bg-white p-4 shadow-md sm:p-5"
-          @submit.prevent="submitTopicSearch"
-        >
-          <label for="topic-search" class="mb-3 block text-left text-base font-semibold text-slate-800">
-            Encontre um tema para conhecer
-          </label>
-          <div class="flex flex-col gap-3 sm:flex-row">
-            <InputText
-              id="topic-search"
-              v-model="topicSearch"
-              type="search"
-              placeholder="Ex.: clima, biodiversidade, água"
-              aria-describedby="topic-search-help"
-              class="w-full border-slate-500"
-            />
-            <Button type="submit" label="Buscar tema" class="shrink-0">
-              <template #icon>
-                <SearchIcon aria-hidden="true" />
-              </template>
-            </Button>
-            <Button
-              v-if="submittedSearch"
-              type="button"
-              label="Limpar busca"
-              severity="secondary"
-              outlined
-              class="shrink-0"
-              @click="clearTopicSearch"
-            />
-          </div>
-          <p id="topic-search-help" class="mt-3 text-sm text-slate-600">
-            A busca filtra os temas apresentados nesta página.
-          </p>
-          <p v-if="searchSummary" role="status" aria-live="polite" class="mt-2 text-sm font-medium text-slate-700">
-            {{ searchSummary }}
-          </p>
-        </form>
-      </div>
-
       <section id="temas" aria-labelledby="titulo-temas" class="py-10 sm:py-12">
         <div class="mx-auto mb-8 max-w-3xl text-center">
           <p class="text-sm font-bold uppercase tracking-wider text-blue-700">Temas em destaque</p>
@@ -203,8 +116,8 @@ function clearTopicSearch() {
           </p>
         </div>
 
-        <ul v-if="filteredTopics.length" class="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 xl:grid-cols-4">
-          <li v-for="topic in filteredTopics" :key="topic.title" class="h-full">
+        <ul class="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 xl:grid-cols-4">
+          <li v-for="topic in topics" :key="topic.title" class="h-full">
             <Card class="h-full border border-slate-200 shadow-sm">
               <template #content>
                 <div class="flex h-full flex-col items-start gap-3">
@@ -216,15 +129,6 @@ function clearTopicSearch() {
             </Card>
           </li>
         </ul>
-
-        <Card v-else class="mx-auto max-w-2xl border border-slate-200 shadow-sm">
-          <template #content>
-            <div class="text-center">
-              <p class="text-slate-700">Não encontramos esse tema. Experimente outra palavra.</p>
-              <Button type="button" label="Limpar busca" severity="secondary" outlined class="mt-4" @click="clearTopicSearch" />
-            </div>
-          </template>
-        </Card>
       </section>
 
       <section id="sobre" aria-labelledby="titulo-sobre" class="border-t border-slate-200 py-12 sm:py-16">
