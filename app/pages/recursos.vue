@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { FilterMatchMode } from '@primevue/core/api'
 import FilterSlashIcon from '@primevue/icons/filterslash'
 import SearchIcon from '@primevue/icons/search'
@@ -188,8 +188,21 @@ const createFilters = (): ResourceFilters => ({
 })
 
 const filters = ref<ResourceFilters>(createFilters())
+const searchQuery = ref('')
+const hasSearchText = computed(() => searchQuery.value.trim().length > 0)
 const globalFilterFields: (keyof Resource)[] = ['title', 'description', 'theme', 'mediaType', 'ageRange', 'license']
 const hasActiveFilters = computed(() => Boolean(filters.value.global.value || filters.value.title.value || filters.value.theme.value || filters.value.mediaType.value || filters.value.ageRange?.value || filters.value.license.value))
+
+watch(() => filters.value.global.value, (value) => {
+  searchQuery.value = typeof value === 'string' ? value : ''
+}, { immediate: true })
+
+watch(searchQuery, (value) => {
+  if (value.trim() === '' && filters.value.global.value !== null) {
+    filters.value.global.value = null
+    resetPage()
+  }
+})
 
 function resetFilters() {
   filters.value = createFilters()
@@ -199,6 +212,29 @@ function resetFilters() {
 function resetPage() {
   firstRecord.value = 0
   resourceTable.value?.resetPageInput()
+}
+
+function applySearch() {
+  const query = searchQuery.value.trim()
+  searchQuery.value = query
+  const nextValue = query || null
+
+  if (filters.value.global.value !== nextValue) {
+    filters.value.global.value = nextValue
+    resetPage()
+  }
+}
+
+async function clearSearch() {
+  searchQuery.value = ''
+
+  if (filters.value.global.value !== null) {
+    filters.value.global.value = null
+    resetPage()
+  }
+
+  await nextTick()
+  document.getElementById('resource-search')?.focus()
 }
 
 function openResourceDetails(resource: Resource) {
@@ -295,21 +331,51 @@ onUnmounted(() => {
                 </Button>
               </div>
 
-              <div class="flex w-full min-w-0 items-center gap-2 lg:w-96 lg:flex-none">
-                <IconField class="w-full min-w-0">
-                  <InputIcon>
-                    <SearchIcon aria-hidden="true" />
-                  </InputIcon>
-                  <InputText
-                    v-model="filters.global.value"
-                    type="search"
-                    placeholder="Buscar nos recursos"
-                    aria-label="Buscar nos recursos por título, descrição, tema, formato, faixa etária ou licença"
-                    class="w-full"
-                    @input="resetPage"
-                  />
-                </IconField>
-              </div>
+              <form role="search" aria-label="Busca de recursos" class="w-full min-w-0 lg:w-96 lg:flex-none" @submit.prevent="applySearch">
+                <div class="relative w-full">
+                  <IconField class="w-full min-w-0">
+                    <InputIcon>
+                      <SearchIcon aria-hidden="true" />
+                    </InputIcon>
+                    <InputText
+                      id="resource-search"
+                      v-model="searchQuery"
+                      type="text"
+                      inputmode="search"
+                      enterkeyhint="search"
+                      placeholder="Buscar nos recursos"
+                      aria-label="Buscar nos recursos por título, descrição, tema, formato, faixa etária ou licença"
+                      class="w-full pr-24"
+                    />
+                  </IconField>
+                  <div v-if="hasSearchText" class="absolute inset-y-0 right-1 z-10 flex items-center gap-1">
+                    <Button
+                      type="button"
+                      aria-label="Limpar busca"
+                      severity="secondary"
+                      text
+                      rounded
+                      class="min-h-10 min-w-10"
+                      @click="clearSearch"
+                    >
+                      <template #icon>
+                        <TimesIcon aria-hidden="true" />
+                      </template>
+                    </Button>
+                    <Button
+                      type="submit"
+                      aria-label="Buscar recursos"
+                      text
+                      rounded
+                      class="min-h-10 min-w-10"
+                    >
+                      <template #icon>
+                        <span class="font-material text-xl" aria-hidden="true">send</span>
+                      </template>
+                    </Button>
+                  </div>
+                </div>
+              </form>
             </div>
           </template>
 
