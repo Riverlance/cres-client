@@ -106,8 +106,13 @@ export default defineComponent({
       callback(event)
     }
 
-    function changeRows(value: number, callback: (value: number) => void) {
+    function changeRows(value: number, pageCount: number, callback: (value: number) => void) {
       resetPageInput()
+
+      if (pageCount === 0) {
+        rowsModel.value = value
+      }
+
       callback(value)
     }
 
@@ -274,7 +279,7 @@ export default defineComponent({
               options: props.rowsPerPageOptions,
               'aria-labelledby': pageSizeLabelId,
               class: 'w-24',
-              'onUpdate:modelValue': (value: number) => changeRows(value, paginator.rowChangeCallback)
+              'onUpdate:modelValue': (value: number) => changeRows(value, paginator.pageCount, paginator.rowChangeCallback)
             })
           ]),
           renderPageButton('Primeira página', paginator.page <= 0, AngleDoubleLeftIcon, paginator.firstPageCallback),
