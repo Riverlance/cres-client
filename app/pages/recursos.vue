@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { FilterMatchMode } from '@primevue/core/api'
+import FilterSlashIcon from '@primevue/icons/filterslash'
+import SearchIcon from '@primevue/icons/search'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import type { DataTableFilterMeta, DataTableFilterMetaData } from 'primevue/datatable'
@@ -163,13 +165,8 @@ const resources = ref<Resource[]>([...sampleResources])
 const isLoading = ref(true)
 const pageSize = ref(8)
 const firstRecord = ref(0)
-const rowsPerPageOptions = [8, 12, 24]
-const jumpToPageInput = ref('')
+const resourceTable = ref<{ resetPageInput: () => void } | null>(null)
 let loadingTimer: ReturnType<typeof setTimeout> | undefined
-
-watch(firstRecord, () => {
-  jumpToPageInput.value = ''
-})
 
 const createFilters = (): ResourceFilters => ({
   global: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -189,29 +186,8 @@ function resetFilters() {
 
 function resetPage() {
   firstRecord.value = 0
-  jumpToPageInput.value = ''
+  resourceTable.value?.resetPageInput()
 }
-
-function changePageSize(value: number) {
-  pageSize.value = value
-  resetPage()
-}
-
-function jumpToPage(event: Event, pageCount: number, changePageCallback: (value: number) => void) {
-  const target = event.target as HTMLInputElement
-  const normalized = Number.parseInt(target.value, 10)
-
-  if (!Number.isFinite(normalized)) {
-    return
-  }
-
-  const safePageCount = Math.max(pageCount, 1)
-  const nextPage = Math.max(1, Math.min(safePageCount, normalized))
-  changePageCallback(nextPage - 1)
-  jumpToPageInput.value = ''
-}
-
-const displayPageCount = (pageCount: number) => Math.max(pageCount, 1)
 
 onMounted(() => {
   loadingTimer = setTimeout(() => {
@@ -257,8 +233,13 @@ onUnmounted(() => {
         </p>
 
         <CresDataTable
+          ref="resourceTable"
           v-model:filters="filters"
           :value="resources"
+          :rows-per-page-options="[8, 12, 24]"
+          page-size-label="Recursos por página"
+          record-label="recurso"
+          record-label-plural="recursos"
           data-key="id"
           resizable-columns
           column-resize-mode="fit"
@@ -279,71 +260,26 @@ onUnmounted(() => {
           :table-props="{ 'aria-label': 'Lista de recursos educacionais' }"
           class="resources-table"
         >
-          <template
-            #paginatorcontainer="{
-              page,
-              pageCount = 0,
-              firstPageCallback,
-              prevPageCallback,
-              nextPageCallback,
-              lastPageCallback,
-              totalRecords = 0,
-              first,
-              last,
-              changePageCallback,
-            }"
-          >
-            <div class="flex w-full flex-wrap items-center justify-between gap-3 px-3 py-3">
-              <span class="text-sm text-slate-700" role="status" aria-live="polite" aria-atomic="true">
-                Mostrando {{ totalRecords === 0 ? 0 : first }} a {{ last }} de {{ totalRecords }} {{ totalRecords === 1 ? 'recurso' : 'recursos' }}
-              </span>
-
-              <div class="flex flex-wrap items-center gap-2">
-                <Select
-                  :model-value="pageSize"
-                  :options="rowsPerPageOptions"
-                  aria-label="Recursos por página"
-                  class="w-24"
-                  @update:model-value="changePageSize"
-                />
-                <Button icon="pi pi-angle-double-left" aria-label="Primeira página" rounded text :disabled="page <= 0" class="min-h-11 min-w-11" @click="firstPageCallback" />
-                <Button icon="pi pi-angle-left" aria-label="Página anterior" rounded text :disabled="page <= 0" class="min-h-11 min-w-11" @click="prevPageCallback" />
-                <span class="min-w-24 text-center text-sm text-slate-700">Página {{ page + 1 }} de {{ displayPageCount(pageCount) }}</span>
-                <Button icon="pi pi-angle-right" aria-label="Próxima página" rounded text :disabled="page >= pageCount - 1" class="min-h-11 min-w-11" @click="nextPageCallback" />
-                <Button icon="pi pi-angle-double-right" aria-label="Última página" rounded text :disabled="page >= pageCount - 1" class="min-h-11 min-w-11" @click="lastPageCallback" />
-                <InputText
-                  v-model="jumpToPageInput"
-                  type="number"
-                  inputmode="numeric"
-                  :min="1"
-                  :max="displayPageCount(pageCount)"
-                  placeholder="Página"
-                  aria-label="Ir para a página"
-                  class="w-24"
-                  @keyup.enter="jumpToPage($event, pageCount, changePageCallback)"
-                  @blur="jumpToPage($event, pageCount, changePageCallback)"
-                />
-              </div>
-            </div>
-          </template>
-
           <template #header>
             <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div class="flex flex-wrap items-center gap-2">
                 <Button
                   label="Limpar filtros"
-                  icon="pi pi-filter-slash"
                   severity="secondary"
                   variant="outlined"
                   :disabled="!hasActiveFilters"
                   @click="resetFilters"
-                />
+                >
+                  <template #icon>
+                    <FilterSlashIcon aria-hidden="true" />
+                  </template>
+                </Button>
               </div>
 
               <div class="flex w-full min-w-0 items-center gap-2 lg:w-96 lg:flex-none">
                 <IconField class="w-full min-w-0">
                   <InputIcon>
-                    <i class="pi pi-search" aria-hidden="true" />
+                    <SearchIcon aria-hidden="true" />
                   </InputIcon>
                   <InputText
                     v-model="filters.global.value"
@@ -468,7 +404,7 @@ onUnmounted(() => {
                 class="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-blue-800 underline underline-offset-4 hover:text-blue-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
               >
                 Acessar recurso
-                <i class="pi pi-arrow-up-right text-sm" aria-hidden="true" />
+                <span class="font-material text-sm" aria-hidden="true">open_in_new</span>
               </a>
             </template>
 
