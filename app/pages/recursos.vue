@@ -312,7 +312,7 @@ onUnmounted(() => {
             <template #body="{ data }">
               <div class="flex flex-col gap-1 py-1">
                 <span class="font-semibold text-slate-900">{{ data.title }}</span>
-                <span class="text-sm leading-6 text-slate-700">{{ data.description }}</span>
+                <span class="min-w-0 whitespace-normal break-words text-sm leading-6 text-slate-700">{{ data.description }}</span>
               </div>
             </template>
 
