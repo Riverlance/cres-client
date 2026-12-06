@@ -11,7 +11,7 @@ Atualize o sistema:
 sudo apt update
 ```
 
-Instale o Node.js:
+Instale o Node.js, caso ainda não esteja instalado:
 ```bash
 nvm install 26 && nvm use 26
 ```
@@ -31,7 +31,9 @@ bun install
 
 
 
-## Opção 1 - Servidor de desenvolvimento
+## Execução
+
+### Opção 1 - Servidor de desenvolvimento
 
 Inicie o servidor de desenvolvimento em `http://localhost:3000` (apenas uma das opções abaixo):
 
@@ -42,7 +44,7 @@ yarn dev
 bun run dev
 ```
 
-## Opção 2 - Produção
+### Opção 2 - Produção
 
 Prepare a aplicação para produção (apenas uma das opções abaixo):
 
