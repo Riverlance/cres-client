@@ -37,6 +37,7 @@ interface ResourceFilters extends DataTableFilterMeta {
   theme: DataTableFilterMetaData
   mediaType: DataTableFilterMetaData
   ageRange: DataTableFilterMetaData
+  license: DataTableFilterMetaData
 }
 
 const sampleResources: Resource[] = [
@@ -164,6 +165,7 @@ const sampleResources: Resource[] = [
 
 const themes = [...new Set(sampleResources.map((resource) => resource.theme))]
 const mediaTypes = [...new Set(sampleResources.map((resource) => resource.mediaType))]
+const licenses = [...new Set(sampleResources.map((resource) => resource.license))]
 const resources = ref<Resource[]>([...sampleResources])
 const ageRangeValues = computed(() => resources.value.map((resource) => resource.ageRange))
 const isLoading = ref(true)
@@ -177,12 +179,13 @@ const createFilters = (): ResourceFilters => ({
   title: { value: null, matchMode: FilterMatchMode.CONTAINS },
   theme: { value: null, matchMode: FilterMatchMode.EQUALS },
   mediaType: { value: null, matchMode: FilterMatchMode.EQUALS },
-  ageRange: { value: null, matchMode: RANGE_WITHIN_FILTER_MODE }
+  ageRange: { value: null, matchMode: RANGE_WITHIN_FILTER_MODE },
+  license: { value: null, matchMode: FilterMatchMode.EQUALS }
 })
 
 const filters = ref<ResourceFilters>(createFilters())
 const globalFilterFields: (keyof Resource)[] = ['title', 'description', 'theme', 'mediaType', 'ageRange', 'license']
-const hasActiveFilters = computed(() => Boolean(filters.value.global.value || filters.value.title.value || filters.value.theme.value || filters.value.mediaType.value || filters.value.ageRange?.value))
+const hasActiveFilters = computed(() => Boolean(filters.value.global.value || filters.value.title.value || filters.value.theme.value || filters.value.mediaType.value || filters.value.ageRange?.value || filters.value.license.value))
 
 function resetFilters() {
   filters.value = createFilters()
@@ -414,13 +417,26 @@ onUnmounted(() => {
             </template>
           </Column>
 
-          <Column header="Licença" field="license" sortable class="min-w-44">
+          <Column header="Licença" field="license" sortable filter :show-filter-match-modes="false" class="min-w-44">
             <template #body="{ data }">
               <span class="text-sm text-slate-800">{{ data.license }}</span>
             </template>
 
             <template #loading>
               <Skeleton width="6.5rem" height="0.9rem" aria-hidden="true" />
+            </template>
+
+            <template #filter="{ filterModel, filterCallback }">
+              <Select
+                v-model="filterModel.value"
+                :options="licenses"
+                placeholder="Todas as licenças"
+                aria-label="Filtrar recursos por licença"
+                show-clear
+                append-to="self"
+                class="w-full"
+                @change="filterCallback()"
+              />
             </template>
           </Column>
 
