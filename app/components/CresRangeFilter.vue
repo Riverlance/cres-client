@@ -195,11 +195,11 @@ function updateRangeFilter(value: number | number[]) {
     <div class="grid grid-cols-2 gap-3 text-sm text-slate-700">
       <div>
         <span class="block text-xs text-slate-600">{{ props.minimumLabel }}</span>
-        <output class="font-semibold">{{ formatValue(selectedRange[0]) }}</output>
+        <output aria-live="off" class="font-semibold">{{ formatValue(selectedRange[0]) }}</output>
       </div>
       <div>
         <span class="block text-xs text-slate-600">{{ props.maximumLabel }}</span>
-        <output class="font-semibold">{{ formatValue(selectedRange[1]) }}</output>
+        <output aria-live="off" class="font-semibold">{{ formatValue(selectedRange[1]) }}</output>
       </div>
     </div>
     <p v-if="props.description" class="text-xs leading-5 text-slate-600">{{ props.description }}</p>

@@ -109,6 +109,8 @@ export default defineComponent({
       }
     })
     const jumpToPageInput = ref('')
+    const isRangeFilterUpdating = ref(false)
+    let rangeFilterUpdateId = 0
 
     watch(firstModel, () => {
       jumpToPageInput.value = ''
@@ -149,6 +151,18 @@ export default defineComponent({
 
     function displayPageCount(pageCount: number) {
       return Math.max(pageCount, 1)
+    }
+
+    function applyRangeFilter(filterCallback: () => void) {
+      const updateId = ++rangeFilterUpdateId
+      isRangeFilterUpdating.value = true
+      filterCallback()
+
+      void nextTick(() => {
+        if (updateId === rangeFilterUpdateId) {
+          isRangeFilterUpdating.value = false
+        }
+      })
     }
 
     function mergeFilterMetadata(nextFilters: unknown) {
@@ -234,7 +248,7 @@ export default defineComponent({
       return h(CresRangeFilter, {
         values: config.values,
         filterModel: scope.filterModel,
-        filterCallback: scope.filterCallback,
+        filterCallback: () => applyRangeFilter(scope.filterCallback),
         minimumLabel: config.minimumLabel,
         maximumLabel: config.maximumLabel,
         step: config.step,
@@ -317,7 +331,8 @@ export default defineComponent({
           class: 'text-sm text-slate-700',
           role: 'status',
           'aria-live': 'polite',
-          'aria-atomic': 'true'
+          'aria-atomic': 'true',
+          'aria-busy': isRangeFilterUpdating.value
         }, summary),
         h('div', { class: 'flex flex-wrap items-center gap-2' }, [
           h('div', { class: 'flex items-center gap-2' }, [
