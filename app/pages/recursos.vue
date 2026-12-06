@@ -300,7 +300,7 @@ onUnmounted(() => {
             </div>
           </template>
 
-          <Column header="Recurso" field="title" sortable filter :show-filter-match-modes="false" class="min-w-80">
+          <Column header="Recurso" field="title" sortable filter :show-filter-match-modes="false" filter-menu-class="pt-12" class="min-w-80">
             <template #body="{ data }">
               <div class="flex flex-col gap-1 py-1">
                 <span class="font-semibold text-slate-900">{{ data.title }}</span>
@@ -326,9 +326,13 @@ onUnmounted(() => {
                 @input="filterCallback()"
               />
             </template>
+
+            <template #filterapply="{ filterCallback }">
+              <CresDataTableFilterActions :filter-callback="filterCallback" />
+            </template>
           </Column>
 
-          <Column header="Tema" field="theme" sortable filter :show-filter-match-modes="false" class="min-w-56">
+          <Column header="Tema" field="theme" sortable filter :show-filter-match-modes="false" filter-menu-class="pt-12" class="min-w-56">
             <template #body="{ data }">
               <span class="text-slate-800">{{ data.theme }}</span>
             </template>
@@ -349,9 +353,13 @@ onUnmounted(() => {
                 @change="filterCallback()"
               />
             </template>
+
+            <template #filterapply="{ filterCallback }">
+              <CresDataTableFilterActions :filter-callback="filterCallback" />
+            </template>
           </Column>
 
-          <Column header="Formato" field="mediaType" sortable filter :show-filter-match-modes="false" class="min-w-44">
+          <Column header="Formato" field="mediaType" sortable filter :show-filter-match-modes="false" filter-menu-class="pt-12" class="min-w-44">
             <template #body="{ data }">
               <Tag :value="data.mediaType" severity="info" />
             </template>
@@ -371,6 +379,10 @@ onUnmounted(() => {
                 class="w-full"
                 @change="filterCallback()"
               />
+            </template>
+
+            <template #filterapply="{ filterCallback }">
+              <CresDataTableFilterActions :filter-callback="filterCallback" />
             </template>
           </Column>
 
