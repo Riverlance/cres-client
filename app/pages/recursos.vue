@@ -7,6 +7,7 @@ import TimesIcon from '@primevue/icons/times'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import type { DataTableFilterMeta, DataTableFilterMetaData } from 'primevue/datatable'
+import Dialog from 'primevue/dialog'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
@@ -172,6 +173,9 @@ const isLoading = ref(true)
 const pageSize = ref(10)
 const firstRecord = ref(0)
 const resourceTable = ref<{ resetPageInput: () => void } | null>(null)
+const selectedResource = ref<Resource | null>(null)
+const resourceDetailsVisible = ref(false)
+const resourceDetailsDialogId = 'cres-resource-detail-dialog'
 let loadingTimer: ReturnType<typeof setTimeout> | undefined
 
 const createFilters = (): ResourceFilters => ({
@@ -195,6 +199,15 @@ function resetFilters() {
 function resetPage() {
   firstRecord.value = 0
   resourceTable.value?.resetPageInput()
+}
+
+function openResourceDetails(resource: Resource) {
+  selectedResource.value = resource
+  resourceDetailsVisible.value = true
+}
+
+function isResourceDetailsOpenFor(resource: Resource) {
+  return resourceDetailsVisible.value && selectedResource.value?.id === resource.id
 }
 
 onMounted(() => {
@@ -309,7 +322,18 @@ onUnmounted(() => {
           <Column header="Recurso" field="title" sortable filter :show-filter-match-modes="false" class="min-w-80">
             <template #body="{ data }">
               <div class="flex flex-col gap-1 py-1">
-                <span class="font-semibold text-slate-900">{{ data.title }}</span>
+                <Button
+                  type="button"
+                  link
+                  :aria-label="`Ver detalhes de ${data.title}`"
+                  aria-haspopup="dialog"
+                  :aria-controls="isResourceDetailsOpenFor(data) ? resourceDetailsDialogId : undefined"
+                  :aria-expanded="isResourceDetailsOpenFor(data)"
+                  class="min-h-11 max-w-full justify-start whitespace-normal break-words px-0 text-left font-semibold text-blue-900 hover:text-blue-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                  @click="openResourceDetails(data)"
+                >
+                  <span class="underline decoration-blue-900 underline-offset-4">{{ data.title }}</span>
+                </Button>
                 <span class="min-w-0 whitespace-normal break-words text-sm leading-6 text-slate-700">{{ data.description }}</span>
               </div>
             </template>
@@ -457,6 +481,87 @@ onUnmounted(() => {
             </template>
           </Column>
         </CresDataTable>
+
+        <Dialog
+          :id="resourceDetailsDialogId"
+          v-model:visible="resourceDetailsVisible"
+          header="Detalhes do recurso"
+          modal
+          :block-scroll="true"
+          :draggable="false"
+          :dismissable-mask="false"
+          :close-on-escape="true"
+          :close-button-props="{
+            'aria-label': 'Fechar detalhes do recurso',
+            rounded: true,
+            text: true,
+            class: 'min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700'
+          }"
+          :pt="{
+            root: { class: 'w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] sm:w-[min(90vw,72rem)]' },
+            content: { class: 'min-h-0 overflow-y-auto' }
+          }"
+        >
+          <div v-if="selectedResource" class="space-y-6">
+            <p class="sr-only" tabindex="-1" autofocus>
+              Detalhes do recurso: {{ selectedResource.title }}
+            </p>
+
+            <div>
+              <h2
+                id="cres-resource-detail-title"
+                class="text-2xl font-bold tracking-tight text-slate-900"
+              >
+                {{ selectedResource.title }}
+              </h2>
+              <p class="mt-3 leading-7 text-slate-700">{{ selectedResource.description }}</p>
+            </div>
+
+            <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <dt class="font-semibold text-slate-900">Tema</dt>
+                <dd class="mt-1 leading-6 text-slate-700">{{ selectedResource.theme }}</dd>
+              </div>
+              <div>
+                <dt class="font-semibold text-slate-900">Formato</dt>
+                <dd class="mt-1 leading-6 text-slate-700">{{ selectedResource.mediaType }}</dd>
+              </div>
+              <div>
+                <dt class="font-semibold text-slate-900">Faixa etária</dt>
+                <dd class="mt-1 leading-6 text-slate-700">{{ selectedResource.ageRange }}</dd>
+              </div>
+              <div>
+                <dt class="font-semibold text-slate-900">Licença</dt>
+                <dd class="mt-1 leading-6 text-slate-700">{{ selectedResource.license }}</dd>
+              </div>
+              <div class="sm:col-span-2">
+                <dt class="font-semibold text-slate-900">Link</dt>
+                <dd class="mt-1">
+                  <a
+                    :href="selectedResource.link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    :aria-label="`Acessar recurso ${selectedResource.title}, abre em nova aba`"
+                    class="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-blue-800 underline underline-offset-4 hover:text-blue-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                  >
+                    Acessar recurso
+                    <span class="font-material text-sm" aria-hidden="true">open_in_new</span>
+                  </a>
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <template #footer>
+            <Button
+              label="Fechar"
+              severity="secondary"
+              variant="outlined"
+              class="min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              @click="resourceDetailsVisible = false"
+            />
+          </template>
+        </Dialog>
       </section>
     </main>
   </div>
