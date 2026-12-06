@@ -105,27 +105,7 @@ onUnmounted(() => {
       <div class="absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/90 via-blue-950/70 to-blue-950/20" />
 
       <div class="relative">
-        <div class="border-b border-white/15 bg-green-950/70">
-          <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-            <a
-              href="#inicio"
-              aria-label="CRES, página inicial"
-              class="flex items-center gap-3 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
-            >
-              <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-lime-300 text-xl font-bold text-green-950" aria-hidden="true">C</span>
-              <span>
-                <span class="block text-xl font-bold tracking-wide text-white">CRES</span>
-                <span class="block text-sm text-green-50">Catálogo de Recursos Educacionais sobre Sustentabilidade</span>
-              </span>
-            </a>
-
-            <nav aria-label="Navegação principal" class="flex flex-wrap gap-2">
-              <a href="#temas" class="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-white underline-offset-4 hover:bg-white/10 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300">Temas</a>
-              <a href="#sobre" class="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-white underline-offset-4 hover:bg-white/10 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300">O projeto</a>
-            </nav>
-          </div>
-        </div>
-
+        <CresTopNavigation active-page="home" variant="overlay" />
         <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
           <div class="max-w-3xl">
             <h1 id="titulo-principal" class="text-4xl font-bold leading-tight tracking-tight text-white text-shadow-[0_4px_6px_rgb(0_0_0_/_70%)] sm:text-5xl lg:text-6xl">
