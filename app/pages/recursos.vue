@@ -169,7 +169,7 @@ const licenses = [...new Set(sampleResources.map((resource) => resource.license)
 const resources = ref<Resource[]>([...sampleResources])
 const ageRangeValues = computed(() => resources.value.map((resource) => resource.ageRange))
 const isLoading = ref(true)
-const pageSize = ref(8)
+const pageSize = ref(10)
 const firstRecord = ref(0)
 const resourceTable = ref<{ resetPageInput: () => void } | null>(null)
 let loadingTimer: ReturnType<typeof setTimeout> | undefined
@@ -244,7 +244,7 @@ onUnmounted(() => {
           ref="resourceTable"
           v-model:filters="filters"
           :value="resources"
-          :rows-per-page-options="[8, 12, 24]"
+          :rows-per-page-options="[5, 10, 20, 50, 100, 200, 500]"
           page-size-label="Recursos por página"
           record-label="recurso"
           record-label-plural="recursos"
@@ -261,7 +261,7 @@ onUnmounted(() => {
           striped-rows
           scrollable
           state-storage="session"
-          state-key="cres-resources-table-state-v4"
+          state-key="cres-resources-table-state-v5"
           table-class="min-w-[76rem]"
           :table-props="{ 'aria-label': 'Lista de recursos educacionais' }"
           class="resources-table"
