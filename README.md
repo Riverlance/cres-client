@@ -6,12 +6,18 @@
 
 ## Inicialização
 
-Atualize o sistema:
+### Pacotes
+
+Atualize a lista de pacotes:
+
 ```bash
 sudo apt update
 ```
 
+### Node.js
+
 Instale o Node.js, caso ainda não esteja instalado:
+
 ```bash
 nvm install 26 && nvm use 26
 ```
