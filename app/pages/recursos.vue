@@ -489,7 +489,7 @@ onUnmounted(() => {
           modal
           :block-scroll="true"
           :draggable="false"
-          :dismissable-mask="false"
+          :dismissable-mask="true"
           :close-on-escape="true"
           :close-button-props="{
             'aria-label': 'Fechar detalhes do recurso',
