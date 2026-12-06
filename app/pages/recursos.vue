@@ -304,7 +304,7 @@ onUnmounted(() => {
                     v-model="filters.global.value"
                     type="search"
                     placeholder="Buscar nos recursos"
-                    aria-label="Buscar por título, descrição, tema, formato, faixa etária ou licença"
+                    aria-label="Buscar nos recursos por título, descrição, tema, formato, faixa etária ou licença"
                     class="w-full"
                     @input="resetPage"
                   />
@@ -351,7 +351,7 @@ onUnmounted(() => {
                 v-model="filterModel.value"
                 type="search"
                 placeholder="Filtrar título"
-                aria-label="Filtrar recursos por título"
+                aria-label="Filtrar título dos recursos"
                 class="w-full"
                 @input="filterCallback()"
               />
