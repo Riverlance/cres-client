@@ -102,27 +102,49 @@ function clearTopicSearch() {
       href="#conteudo"
       label="Ir para o conteúdo principal"
       link
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-blue-800 focus:shadow-lg"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-blue-800 focus:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300"
     />
 
-    <header class="border-b border-slate-200 bg-white">
-      <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-        <a
-          href="#inicio"
-          aria-label="CRES, página inicial"
-          class="flex items-center gap-3 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
-        >
-          <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-blue-700 text-xl font-bold text-white" aria-hidden="true">C</span>
-          <span>
-            <span class="block text-xl font-bold tracking-wide text-blue-900">CRES</span>
-            <span class="block text-sm text-slate-600">Catálogo de Recursos Educacionais sobre Sustentabilidade</span>
-          </span>
-        </a>
+    <header class="relative isolate overflow-hidden bg-blue-950 text-white">
+      <img
+        src="/images/cres-header.jpeg"
+        alt=""
+        aria-hidden="true"
+        fetchpriority="high"
+        class="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+      >
+      <div class="absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/90 via-blue-950/70 to-blue-950/20" />
 
-        <nav aria-label="Navegação principal" class="flex flex-wrap gap-2">
-          <Button as="a" href="#temas" label="Temas" text severity="secondary" />
-          <Button as="a" href="#sobre" label="O projeto" text severity="secondary" />
-        </nav>
+      <div class="relative">
+        <div class="border-b border-white/15 bg-green-950/85">
+          <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <a
+              href="#inicio"
+              aria-label="CRES, página inicial"
+              class="flex items-center gap-3 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
+            >
+              <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-lime-300 text-xl font-bold text-green-950" aria-hidden="true">C</span>
+              <span>
+                <span class="block text-xl font-bold tracking-wide text-white">CRES</span>
+                <span class="block text-sm text-green-50">Catálogo de Recursos Educacionais sobre Sustentabilidade</span>
+              </span>
+            </a>
+
+            <nav aria-label="Navegação principal" class="flex flex-wrap gap-2">
+              <a href="#temas" class="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-white underline-offset-4 hover:bg-white/10 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300">Temas</a>
+              <a href="#sobre" class="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-white underline-offset-4 hover:bg-white/10 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300">O projeto</a>
+            </nav>
+          </div>
+        </div>
+
+        <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+          <div class="max-w-3xl">
+            <h1 id="titulo-principal" class="text-4xl font-bold leading-tight tracking-tight text-white text-shadow-[0_4px_6px_rgb(0_0_0_/_70%)] sm:text-5xl lg:text-6xl">
+              Aprenda sobre sustentabilidade e descubra novas perspectivas
+            </h1>
+            <Tag value="Plataforma digital para o público juvenil" severity="info" class="mt-5" />
+          </div>
+        </div>
       </div>
     </header>
 
@@ -144,7 +166,7 @@ function clearTopicSearch() {
               type="search"
               placeholder="Ex.: clima, biodiversidade, água"
               aria-describedby="topic-search-help"
-              class="w-full"
+              class="w-full border-slate-500"
             />
             <Button type="submit" label="Buscar tema" class="shrink-0">
               <template #icon>
@@ -169,20 +191,6 @@ function clearTopicSearch() {
           </p>
         </form>
       </div>
-
-      <section id="inicio-conteudo" aria-labelledby="titulo-principal" class="py-8 text-center sm:py-10">
-        <Tag value="Plataforma digital para o público juvenil" severity="info" />
-        <h1 id="titulo-principal" class="mx-auto mt-5 max-w-4xl text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-          Aprenda sobre sustentabilidade e descubra novas perspectivas.
-        </h1>
-        <p class="mx-auto mt-5 max-w-3xl text-base leading-7 text-slate-700 sm:text-lg sm:leading-8">
-          O CRES reúne recursos educacionais para ajudar jovens a explorar temas socioambientais e conectar conhecimento com o mundo à sua volta.
-        </p>
-        <div class="mt-7 flex flex-wrap justify-center gap-3">
-          <Button as="a" href="#temas" label="Explore os temas" />
-          <Button as="a" href="#sobre" label="Conheça o CRES" severity="secondary" outlined />
-        </div>
-      </section>
 
       <section id="temas" aria-labelledby="titulo-temas" class="py-10 sm:py-12">
         <div class="mx-auto mb-8 max-w-3xl text-center">
@@ -226,7 +234,7 @@ function clearTopicSearch() {
             Conhecimento acessível para aprender e participar
           </h2>
           <p class="mt-3 text-base leading-7 text-slate-600">
-            O CRES é uma plataforma de informação para a sustentabilidade feita para aproximar conteúdos educativos do público juvenil.
+            O CRES reúne recursos educacionais de sustentabilidade para ajudar jovens a explorar temas socioambientais e conectar conhecimento com o mundo à sua volta.
           </p>
         </div>
 
