@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { FilterMatchMode } from '@primevue/core/api'
 import FilterSlashIcon from '@primevue/icons/filterslash'
 import SearchIcon from '@primevue/icons/search'
+import TimesIcon from '@primevue/icons/times'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import type { DataTableFilterMeta, DataTableFilterMetaData } from 'primevue/datatable'
@@ -396,6 +397,20 @@ onUnmounted(() => {
                 maximum-label="Idade máxima"
                 value-unit="anos"
               />
+            </template>
+
+            <template #filterapply="{ filterCallback }">
+              <Button
+                aria-label="Fechar filtro"
+                rounded
+                text
+                class="absolute right-2 top-2 z-10 min-h-11 min-w-11"
+                @click="filterCallback()"
+              >
+                <template #icon>
+                  <TimesIcon aria-hidden="true" />
+                </template>
+              </Button>
             </template>
           </Column>
 

@@ -174,7 +174,6 @@ export default defineComponent({
 
     function createFilterActions(scope: FilterSlotScope) {
       const closeButtonIcon = ({ class: iconClass }: { class?: string }) => h(TimesIcon, { class: iconClass, 'aria-hidden': true })
-
       return h('div', { class: 'flex items-center gap-2' }, [
         h(Button, {
           label: 'Aplicar',
