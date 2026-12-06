@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick } from 'vue'
+import { nextTick, useId } from 'vue'
 import TimesIcon from '@primevue/icons/times'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
@@ -11,24 +11,25 @@ const props = defineProps<{
   filterCallback: () => void
   columnName: string
   placeholder: string
-  inputId: string
 }>()
+
+const inputId = useId()
 
 async function clearSelectedValue(event: Event, clearCallback: (event: Event) => void) {
   clearCallback(event)
   await nextTick()
-  document.getElementById(props.inputId)?.focus()
+  document.getElementById(inputId)?.focus()
 }
 </script>
 
 <template>
   <div class="flex w-full min-w-0 items-center gap-2">
     <Select
-      :input-id="props.inputId"
+      :input-id="inputId"
       v-model="props.filterModel.value"
       :options="props.options"
       :placeholder="props.placeholder"
-      :aria-label="`Filtrar recursos por ${props.columnName}`"
+      :aria-label="`Filtrar por ${props.columnName}`"
       append-to="self"
       show-clear
       class="min-w-0 flex-1"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 import SearchIcon from '@primevue/icons/search'
 import TimesIcon from '@primevue/icons/times'
 import Button from 'primevue/button'
@@ -13,9 +13,9 @@ const props = defineProps<{
   filterCallback: () => void
   columnName: string
   placeholder: string
-  inputId: string
 }>()
 
+const inputId = useId()
 const draftValue = ref(typeof props.filterModel.value === 'string' ? props.filterModel.value : '')
 const hasText = computed(() => draftValue.value.trim().length > 0)
 const hasAppliedFilter = computed(() => typeof props.filterModel.value === 'string' && props.filterModel.value.trim().length > 0)
@@ -38,7 +38,7 @@ async function clearFilter() {
   props.filterCallback()
 
   await nextTick()
-  document.getElementById(props.inputId)?.focus()
+  document.getElementById(inputId)?.focus()
 }
 </script>
 
@@ -50,13 +50,13 @@ async function clearFilter() {
           <SearchIcon aria-hidden="true" />
         </InputIcon>
         <InputText
-          :id="props.inputId"
+          :id="inputId"
           v-model="draftValue"
           type="text"
           inputmode="search"
           enterkeyhint="search"
           :placeholder="props.placeholder"
-          :aria-label="`Filtrar recursos por ${props.columnName}`"
+          :aria-label="`Filtrar por ${props.columnName}`"
           class="w-full pr-24"
         />
       </IconField>
@@ -77,7 +77,7 @@ async function clearFilter() {
         <Button
           v-if="hasText"
           type="submit"
-          :aria-label="`Buscar recursos por ${props.columnName}`"
+          :aria-label="`Buscar por ${props.columnName}`"
           text
           rounded
           class="min-h-10 min-w-10"

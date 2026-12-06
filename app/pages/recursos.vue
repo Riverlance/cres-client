@@ -168,6 +168,19 @@ const mediaTypes = [...new Set(sampleResources.map((resource) => resource.mediaT
 const licenses = [...new Set(sampleResources.map((resource) => resource.license))]
 const resources = ref<Resource[]>([...sampleResources])
 const ageRangeValues = computed(() => resources.value.map((resource) => resource.ageRange))
+const resourceFilterConfigs = computed(() => ({
+  title: { type: 'text' as const, columnName: 'título', placeholder: 'Filtrar título' },
+  theme: { type: 'select' as const, options: themes, columnName: 'tema', placeholder: 'Todos os temas' },
+  mediaType: { type: 'select' as const, options: mediaTypes, columnName: 'formato', placeholder: 'Todos os formatos' },
+  ageRange: {
+    type: 'range' as const,
+    values: ageRangeValues.value,
+    minimumLabel: 'Idade mínima',
+    maximumLabel: 'Idade máxima',
+    valueUnit: 'anos'
+  },
+  license: { type: 'select' as const, options: licenses, columnName: 'licença', placeholder: 'Todas as licenças' }
+}))
 const isLoading = ref(true)
 const pageSize = ref(10)
 const firstRecord = ref(0)
@@ -297,6 +310,7 @@ onUnmounted(() => {
           record-label="recurso"
           record-label-plural="recursos"
           data-key="id"
+          :filter-configs="resourceFilterConfigs"
           sort-mode="multiple"
           removable-sort
           paginator
@@ -410,16 +424,6 @@ onUnmounted(() => {
                 <Skeleton width="64%" height="0.9rem" />
               </div>
             </template>
-
-            <template #filter="{ filterModel, filterCallback }">
-              <CresDataTableTextFilter
-                :filter-model="filterModel"
-                :filter-callback="filterCallback"
-                column-name="título"
-                placeholder="Filtrar título"
-                input-id="resource-title-filter"
-              />
-            </template>
           </Column>
 
           <Column header="Tema" field="theme" sortable filter :show-filter-match-modes="false" class="min-w-56">
@@ -430,17 +434,6 @@ onUnmounted(() => {
             <template #loading>
               <Skeleton width="82%" height="0.9rem" aria-hidden="true" />
             </template>
-
-            <template #filter="{ filterModel, filterCallback }">
-              <CresDataTableSelectFilter
-                :filter-model="filterModel"
-                :filter-callback="filterCallback"
-                :options="themes"
-                column-name="tema"
-                placeholder="Todos os temas"
-                input-id="resource-theme-filter"
-              />
-            </template>
           </Column>
 
           <Column header="Formato" field="mediaType" sortable filter :show-filter-match-modes="false" class="min-w-44">
@@ -449,18 +442,7 @@ onUnmounted(() => {
             </template>
 
             <template #loading>
-                <Skeleton width="5.5rem" height="1.6rem" aria-hidden="true" />
-            </template>
-
-            <template #filter="{ filterModel, filterCallback }">
-              <CresDataTableSelectFilter
-                :filter-model="filterModel"
-                :filter-callback="filterCallback"
-                :options="mediaTypes"
-                column-name="formato"
-                placeholder="Todos os formatos"
-                input-id="resource-media-type-filter"
-              />
+              <Skeleton width="5.5rem" height="1.6rem" aria-hidden="true" />
             </template>
           </Column>
 
@@ -472,17 +454,6 @@ onUnmounted(() => {
             <template #loading>
               <Skeleton width="6.5rem" height="0.9rem" aria-hidden="true" />
             </template>
-
-            <template #filter="{ filterModel, filterCallback }">
-              <CresRangeFilter
-                :values="ageRangeValues"
-                :filter-model="filterModel"
-                :filter-callback="filterCallback"
-                minimum-label="Idade mínima"
-                maximum-label="Idade máxima"
-                value-unit="anos"
-              />
-            </template>
           </Column>
 
           <Column header="Licença" field="license" sortable filter :show-filter-match-modes="false" class="min-w-44">
@@ -492,17 +463,6 @@ onUnmounted(() => {
 
             <template #loading>
               <Skeleton width="6.5rem" height="0.9rem" aria-hidden="true" />
-            </template>
-
-            <template #filter="{ filterModel, filterCallback }">
-              <CresDataTableSelectFilter
-                :filter-model="filterModel"
-                :filter-callback="filterCallback"
-                :options="licenses"
-                column-name="licença"
-                placeholder="Todas as licenças"
-                input-id="resource-license-filter"
-              />
             </template>
           </Column>
 

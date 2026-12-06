@@ -10,10 +10,23 @@ import Button from 'primevue/button'
 import Column from 'primevue/column'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
+import type { DataTableFilterMetaData } from 'primevue/datatable'
+import CresRangeFilter from './CresRangeFilter.vue'
+import CresDataTableSelectFilter from './CresDataTableSelectFilter.vue'
+import CresDataTableTextFilter from './CresDataTableTextFilter.vue'
 
 interface FilterSlotScope {
   filterCallback: () => void
 }
+
+interface ColumnFilterSlotScope extends FilterSlotScope {
+  filterModel: DataTableFilterMetaData
+}
+
+type ColumnFilterConfig =
+  | { type: 'text'; columnName?: string; placeholder?: string }
+  | { type: 'select'; options: string[]; columnName?: string; placeholder: string }
+  | { type: 'range'; values: readonly unknown[]; minimumLabel: string; maximumLabel: string; step?: number; valueUnit?: string; description?: string }
 
 interface PaginatorSlotProps {
   first: number
@@ -69,6 +82,10 @@ export default defineComponent({
     pageJumpLabel: {
       type: String,
       default: 'Ir para a página'
+    },
+    filterConfigs: {
+      type: Object as PropType<Record<string, ColumnFilterConfig>>,
+      default: () => ({})
     }
   },
   emits: ['update:first', 'update:rows', 'update:filters'],
@@ -191,6 +208,41 @@ export default defineComponent({
       })
     }
 
+    function renderColumnFilter(field: string, header: string, scope: ColumnFilterSlotScope): VNodeChild {
+      const config = props.filterConfigs[field]
+
+      if (!config || config.type === 'text') {
+        const columnName = config?.columnName ?? header.toLocaleLowerCase()
+        return h(CresDataTableTextFilter, {
+          filterModel: scope.filterModel,
+          filterCallback: scope.filterCallback,
+          columnName,
+          placeholder: config?.placeholder ?? `Filtrar ${columnName}`
+        })
+      }
+
+      if (config.type === 'select') {
+        return h(CresDataTableSelectFilter, {
+          filterModel: scope.filterModel,
+          filterCallback: scope.filterCallback,
+          options: config.options,
+          columnName: config.columnName ?? header.toLocaleLowerCase(),
+          placeholder: config.placeholder
+        })
+      }
+
+      return h(CresRangeFilter, {
+        values: config.values,
+        filterModel: scope.filterModel,
+        filterCallback: scope.filterCallback,
+        minimumLabel: config.minimumLabel,
+        maximumLabel: config.maximumLabel,
+        step: config.step,
+        valueUnit: config.valueUnit,
+        description: config.description
+      })
+    }
+
     function transformColumnVNode(vnode: VNode): VNode {
       if (vnode.type === Fragment && Array.isArray(vnode.children)) {
         const transformedFragment = cloneVNode(vnode)
@@ -207,13 +259,16 @@ export default defineComponent({
       const columnSlots = (!Array.isArray(vnode.children) && typeof vnode.children === 'object' && vnode.children !== null)
         ? vnode.children as Slots
         : {}
+      const customFilter = columnSlots.filter
       const customFilterHeader = columnSlots.filterheader
       const customFilterApply = columnSlots.filterapply
       const header = String(vnode.props?.header ?? '')
+      const field = String(vnode.props?.filterField ?? vnode.props?.field ?? '')
       const transformedColumn = cloneVNode(vnode, { showClearButton: false, showApplyButton: true })
 
       transformedColumn.children = {
         ...columnSlots,
+        filter: customFilter ?? ((scope: ColumnFilterSlotScope) => renderColumnFilter(field, header, scope)),
         filterheader: (scope: Record<string, unknown>) => h('div', {
           class: 'flex min-h-11 w-full min-w-0 items-center pr-12'
         }, customFilterHeader
