@@ -13,7 +13,7 @@ import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
 import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
-import { RANGE_WITHIN_FILTER_MODE } from '../utils/rangeFilter'
+import { RANGE_WITHIN_FILTER_MODE, type NumericRange } from '../utils/rangeFilter'
 
 useSeoMeta({
   title: 'Recursos | CRES',
@@ -26,9 +26,13 @@ interface Resource {
   description: string
   theme: string
   mediaType: string
-  ageRange: string
+  ageRange: NumericRange
   link: string
   license: string
+}
+
+interface ResourceRow extends Resource {
+  ageRangeLabel: string
 }
 
 interface ResourceFilters extends DataTableFilterMeta {
@@ -47,7 +51,7 @@ const sampleResources: Resource[] = [
     description: 'Observe como árvores, calçadas e construções influenciam a temperatura perto de casa.',
     theme: 'Clima e energia',
     mediaType: 'Vídeo',
-    ageRange: '12 a 15 anos',
+    ageRange: [12, 15],
     link: 'https://example.org/cres/recursos/clima-no-nosso-bairro',
     license: 'CC BY 4.0'
   },
@@ -57,7 +61,7 @@ const sampleResources: Resource[] = [
     description: 'Um jogo para descobrir como diferentes fontes de energia chegam até a comunidade.',
     theme: 'Clima e energia',
     mediaType: 'Jogo',
-    ageRange: '10 a 14 anos',
+    ageRange: [10, 14],
     link: 'https://example.org/cres/recursos/energia-em-movimento',
     license: 'CC BY-SA 4.0'
   },
@@ -67,7 +71,7 @@ const sampleResources: Resource[] = [
     description: 'Acompanhe o caminho da água da nascente até as casas e os rios.',
     theme: 'Água e comunidades',
     mediaType: 'Animação',
-    ageRange: '10 a 13 anos',
+    ageRange: [10, 13],
     link: 'https://example.org/cres/recursos/viagem-da-gota',
     license: 'CC BY 4.0'
   },
@@ -77,7 +81,7 @@ const sampleResources: Resource[] = [
     description: 'Conheça relações entre plantas, animais e pessoas que protegem a biodiversidade.',
     theme: 'Natureza e biodiversidade',
     mediaType: 'Guia',
-    ageRange: '12 a 16 anos',
+    ageRange: [12, 16],
     link: 'https://example.org/cres/recursos/quem-vive-na-floresta',
     license: 'CC BY-NC 4.0'
   },
@@ -87,7 +91,7 @@ const sampleResources: Resource[] = [
     description: 'Resolva desafios sobre os manguezais e as comunidades que vivem perto deles.',
     theme: 'Natureza e biodiversidade',
     mediaType: 'Jogo',
-    ageRange: '11 a 15 anos',
+    ageRange: [11, 15],
     link: 'https://example.org/cres/recursos/cuidar-do-mangue',
     license: 'CC BY-SA 4.0'
   },
@@ -97,7 +101,7 @@ const sampleResources: Resource[] = [
     description: 'Uma conversa sobre bacias hidrográficas, uso da água e cuidado coletivo.',
     theme: 'Água e comunidades',
     mediaType: 'Podcast',
-    ageRange: '14 a 18 anos',
+    ageRange: [14, 18],
     link: 'https://example.org/cres/recursos/nascente-ao-oceano',
     license: 'CC BY 4.0'
   },
@@ -107,7 +111,7 @@ const sampleResources: Resource[] = [
     description: 'Investigue o que é descartado na escola e proponha formas de reduzir o lixo.',
     theme: 'Consumo e resíduos',
     mediaType: 'Atividade interativa',
-    ageRange: '10 a 14 anos',
+    ageRange: [10, 14],
     link: 'https://example.org/cres/recursos/detetives-dos-residuos',
     license: 'CC BY 4.0'
   },
@@ -117,7 +121,7 @@ const sampleResources: Resource[] = [
     description: 'Ideias para reparar, compartilhar e reaproveitar objetos do cotidiano.',
     theme: 'Consumo e resíduos',
     mediaType: 'Guia',
-    ageRange: '12 a 16 anos',
+    ageRange: [12, 16],
     link: 'https://example.org/cres/recursos/segunda-vida-dos-objetos',
     license: 'Domínio público'
   },
@@ -127,7 +131,7 @@ const sampleResources: Resource[] = [
     description: 'Planeje uma horta escolar e aprenda sobre solo, alimentos e trabalho em grupo.',
     theme: 'Alimentação sustentável',
     mediaType: 'Sequência didática',
-    ageRange: '11 a 15 anos',
+    ageRange: [11, 15],
     link: 'https://example.org/cres/recursos/horta-em-cada-escola',
     license: 'CC BY-SA 4.0'
   },
@@ -137,7 +141,7 @@ const sampleResources: Resource[] = [
     description: 'Uma atividade para pensar em sombra, áreas verdes e espaços públicos mais agradáveis.',
     theme: 'Cidades sustentáveis',
     mediaType: 'Infográfico',
-    ageRange: '13 a 17 anos',
+    ageRange: [13, 17],
     link: 'https://example.org/cres/recursos/cidade-fresca',
     license: 'CC BY 4.0'
   },
@@ -147,7 +151,7 @@ const sampleResources: Resource[] = [
     description: 'Siga a jornada dos alimentos e conheça escolhas que valorizam a produção local.',
     theme: 'Alimentação sustentável',
     mediaType: 'Atividade interativa',
-    ageRange: '12 a 16 anos',
+    ageRange: [12, 16],
     link: 'https://example.org/cres/recursos/trilha-do-alimento',
     license: 'CC BY-NC 4.0'
   },
@@ -157,7 +161,7 @@ const sampleResources: Resource[] = [
     description: 'Textos e perguntas para conversar sobre impactos climáticos e desigualdades.',
     theme: 'Clima e energia',
     mediaType: 'Texto',
-    ageRange: '15 a 18 anos',
+    ageRange: [15, 18],
     link: 'https://example.org/cres/recursos/justica-climatica',
     license: 'CC BY 4.0'
   }
@@ -167,6 +171,10 @@ const themes = [...new Set(sampleResources.map((resource) => resource.theme))]
 const mediaTypes = [...new Set(sampleResources.map((resource) => resource.mediaType))]
 const licenses = [...new Set(sampleResources.map((resource) => resource.license))]
 const resources = ref<Resource[]>([...sampleResources])
+const resourceRows = computed<ResourceRow[]>(() => resources.value.map((resource) => ({
+  ...resource,
+  ageRangeLabel: formatAgeRange(resource.ageRange)
+})))
 const ageRangeValues = computed(() => resources.value.map((resource) => resource.ageRange))
 const resourceFilterConfigs = computed(() => ({
   title: { type: 'text' as const, columnName: 'título', placeholder: 'Filtrar título' },
@@ -202,8 +210,12 @@ const createFilters = (): ResourceFilters => ({
 const filters = ref<ResourceFilters>(createFilters())
 const searchQuery = ref('')
 const hasSearchText = computed(() => searchQuery.value.trim().length > 0)
-const globalFilterFields: (keyof Resource)[] = ['title', 'description', 'theme', 'mediaType', 'ageRange', 'license']
+const globalFilterFields: (keyof ResourceRow)[] = ['title', 'description', 'theme', 'mediaType', 'ageRangeLabel', 'license']
 const hasActiveFilters = computed(() => Boolean(filters.value.global.value || filters.value.title.value || filters.value.theme.value || filters.value.mediaType.value || filters.value.ageRange?.value || filters.value.license.value))
+
+function formatAgeRange([minimum, maximum]: NumericRange) {
+  return `${minimum} a ${maximum} anos`
+}
 
 watch(() => filters.value.global.value, (value) => {
   searchQuery.value = typeof value === 'string' ? value : ''
@@ -304,7 +316,7 @@ onUnmounted(() => {
         <CresDataTable
           ref="resourceTable"
           v-model:filters="filters"
-          :value="resources"
+          :value="resourceRows"
           :rows-per-page-options="[5, 10, 20, 50, 100, 200, 500]"
           page-size-label="Recursos por página"
           record-label="recurso"
@@ -446,9 +458,9 @@ onUnmounted(() => {
             </template>
           </Column>
 
-          <Column header="Faixa etária" field="ageRange" sortable filter :filter-match-mode="RANGE_WITHIN_FILTER_MODE" :show-filter-match-modes="false" class="min-w-52">
+          <Column header="Faixa etária" field="ageRange" sort-field="ageRangeLabel" sortable filter :filter-match-mode="RANGE_WITHIN_FILTER_MODE" :show-filter-match-modes="false" class="min-w-52">
             <template #body="{ data }">
-              <span class="text-slate-800">{{ data.ageRange }}</span>
+              <span class="text-slate-800">{{ data.ageRangeLabel }}</span>
             </template>
 
             <template #loading>
@@ -532,7 +544,7 @@ onUnmounted(() => {
               </div>
               <div>
                 <dt class="font-semibold text-slate-900">Faixa etária</dt>
-                <dd class="mt-1 leading-6 text-slate-700">{{ selectedResource.ageRange }}</dd>
+                <dd class="mt-1 leading-6 text-slate-700">{{ formatAgeRange(selectedResource.ageRange) }}</dd>
               </div>
               <div>
                 <dt class="font-semibold text-slate-900">Licença</dt>
