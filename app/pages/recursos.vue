@@ -249,8 +249,6 @@ onUnmounted(() => {
           record-label="recurso"
           record-label-plural="recursos"
           data-key="id"
-          resizable-columns
-          column-resize-mode="fit"
           sort-mode="multiple"
           removable-sort
           paginator
