@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { FilterMatchMode } from '@primevue/core/api'
 import FilterSlashIcon from '@primevue/icons/filterslash'
 import SearchIcon from '@primevue/icons/search'
@@ -17,7 +17,7 @@ import { RANGE_WITHIN_FILTER_MODE, type NumericRange } from '../utils/rangeFilte
 
 useSeoMeta({
   title: 'Recursos | CRES',
-  description: 'Explore recursos educacionais demonstrativos sobre sustentabilidade para o público juvenil.'
+  description: 'Explore recursos educacionais sobre sustentabilidade para o público juvenil.'
 })
 
 interface Resource {
@@ -44,133 +44,10 @@ interface ResourceFilters extends DataTableFilterMeta {
   license: DataTableFilterMetaData
 }
 
-const sampleResources: Resource[] = [
-  {
-    id: 1,
-    title: 'O clima no nosso bairro',
-    description: 'Observe como árvores, calçadas e construções influenciam a temperatura perto de casa.',
-    theme: 'Clima e energia',
-    mediaType: 'Vídeo',
-    ageRange: [12, 15],
-    link: 'https://example.org/cres/recursos/clima-no-nosso-bairro',
-    license: 'CC BY 4.0'
-  },
-  {
-    id: 2,
-    title: 'Energia em movimento',
-    description: 'Um jogo para descobrir como diferentes fontes de energia chegam até a comunidade.',
-    theme: 'Clima e energia',
-    mediaType: 'Jogo',
-    ageRange: [10, 14],
-    link: 'https://example.org/cres/recursos/energia-em-movimento',
-    license: 'CC BY-SA 4.0'
-  },
-  {
-    id: 3,
-    title: 'A viagem de uma gota d’água',
-    description: 'Acompanhe o caminho da água da nascente até as casas e os rios.',
-    theme: 'Água e comunidades',
-    mediaType: 'Animação',
-    ageRange: [10, 13],
-    link: 'https://example.org/cres/recursos/viagem-da-gota',
-    license: 'CC BY 4.0'
-  },
-  {
-    id: 4,
-    title: 'Quem vive na floresta?',
-    description: 'Conheça relações entre plantas, animais e pessoas que protegem a biodiversidade.',
-    theme: 'Natureza e biodiversidade',
-    mediaType: 'Guia',
-    ageRange: [12, 16],
-    link: 'https://example.org/cres/recursos/quem-vive-na-floresta',
-    license: 'CC BY-NC 4.0'
-  },
-  {
-    id: 5,
-    title: 'Missão: cuidar do mangue',
-    description: 'Resolva desafios sobre os manguezais e as comunidades que vivem perto deles.',
-    theme: 'Natureza e biodiversidade',
-    mediaType: 'Jogo',
-    ageRange: [11, 15],
-    link: 'https://example.org/cres/recursos/cuidar-do-mangue',
-    license: 'CC BY-SA 4.0'
-  },
-  {
-    id: 6,
-    title: 'Da nascente ao oceano',
-    description: 'Uma conversa sobre bacias hidrográficas, uso da água e cuidado coletivo.',
-    theme: 'Água e comunidades',
-    mediaType: 'Podcast',
-    ageRange: [14, 18],
-    link: 'https://example.org/cres/recursos/nascente-ao-oceano',
-    license: 'CC BY 4.0'
-  },
-  {
-    id: 7,
-    title: 'Detetives dos resíduos',
-    description: 'Investigue o que é descartado na escola e proponha formas de reduzir o lixo.',
-    theme: 'Consumo e resíduos',
-    mediaType: 'Atividade interativa',
-    ageRange: [10, 14],
-    link: 'https://example.org/cres/recursos/detetives-dos-residuos',
-    license: 'CC BY 4.0'
-  },
-  {
-    id: 8,
-    title: 'A segunda vida dos objetos',
-    description: 'Ideias para reparar, compartilhar e reaproveitar objetos do cotidiano.',
-    theme: 'Consumo e resíduos',
-    mediaType: 'Guia',
-    ageRange: [12, 16],
-    link: 'https://example.org/cres/recursos/segunda-vida-dos-objetos',
-    license: 'Domínio público'
-  },
-  {
-    id: 9,
-    title: 'Uma horta em cada escola',
-    description: 'Planeje uma horta escolar e aprenda sobre solo, alimentos e trabalho em grupo.',
-    theme: 'Alimentação sustentável',
-    mediaType: 'Sequência didática',
-    ageRange: [11, 15],
-    link: 'https://example.org/cres/recursos/horta-em-cada-escola',
-    license: 'CC BY-SA 4.0'
-  },
-  {
-    id: 10,
-    title: 'Cidade fresca, cidade viva',
-    description: 'Uma atividade para pensar em sombra, áreas verdes e espaços públicos mais agradáveis.',
-    theme: 'Cidades sustentáveis',
-    mediaType: 'Infográfico',
-    ageRange: [13, 17],
-    link: 'https://example.org/cres/recursos/cidade-fresca',
-    license: 'CC BY 4.0'
-  },
-  {
-    id: 11,
-    title: 'A trilha do alimento',
-    description: 'Siga a jornada dos alimentos e conheça escolhas que valorizam a produção local.',
-    theme: 'Alimentação sustentável',
-    mediaType: 'Atividade interativa',
-    ageRange: [12, 16],
-    link: 'https://example.org/cres/recursos/trilha-do-alimento',
-    license: 'CC BY-NC 4.0'
-  },
-  {
-    id: 12,
-    title: 'Justiça climática em debate',
-    description: 'Textos e perguntas para conversar sobre impactos climáticos e desigualdades.',
-    theme: 'Clima e energia',
-    mediaType: 'Texto',
-    ageRange: [15, 18],
-    link: 'https://example.org/cres/recursos/justica-climatica',
-    license: 'CC BY 4.0'
-  }
-]
-
-const themes = [...new Set(sampleResources.map((resource) => resource.theme))]
-const mediaTypes = [...new Set(sampleResources.map((resource) => resource.mediaType))]
-const licenses = [...new Set(sampleResources.map((resource) => resource.license))]
-const resources = ref<Resource[]>([...sampleResources])
+const resources = ref<Resource[]>([])
+const themes = computed(() => [...new Set(resources.value.map((resource) => resource.theme))])
+const mediaTypes = computed(() => [...new Set(resources.value.map((resource) => resource.mediaType))])
+const licenses = computed(() => [...new Set(resources.value.map((resource) => resource.license))])
 const resourceRows = computed<ResourceRow[]>(() => resources.value.map((resource) => ({
   ...resource,
   ageRangeLabel: formatAgeRange(resource.ageRange)
@@ -178,8 +55,8 @@ const resourceRows = computed<ResourceRow[]>(() => resources.value.map((resource
 const ageRangeValues = computed(() => resources.value.map((resource) => resource.ageRange))
 const resourceFilterConfigs = computed(() => ({
   title: { type: 'text' as const, columnName: 'título', placeholder: 'Filtrar título' },
-  theme: { type: 'select' as const, options: themes, columnName: 'tema', placeholder: 'Todos os temas' },
-  mediaType: { type: 'select' as const, options: mediaTypes, columnName: 'formato', placeholder: 'Todos os formatos' },
+  theme: { type: 'select' as const, options: themes.value, columnName: 'tema', placeholder: 'Todos os temas' },
+  mediaType: { type: 'select' as const, options: mediaTypes.value, columnName: 'formato', placeholder: 'Todos os formatos' },
   ageRange: {
     type: 'range' as const,
     values: ageRangeValues.value,
@@ -187,16 +64,15 @@ const resourceFilterConfigs = computed(() => ({
     maximumLabel: 'Idade máxima',
     valueUnit: 'anos'
   },
-  license: { type: 'select' as const, options: licenses, columnName: 'licença', placeholder: 'Todas as licenças' }
+  license: { type: 'select' as const, options: licenses.value, columnName: 'licença', placeholder: 'Todas as licenças' }
 }))
-const isLoading = ref(true)
+const isLoading = ref(false)
 const pageSize = ref(10)
 const firstRecord = ref(0)
 const resourceTable = ref<{ resetPageInput: () => void } | null>(null)
 const selectedResource = ref<Resource | null>(null)
 const resourceDetailsVisible = ref(false)
 const resourceDetailsDialogId = 'cres-resource-detail-dialog'
-let loadingTimer: ReturnType<typeof setTimeout> | undefined
 
 const createFilters = (): ResourceFilters => ({
   global: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -270,17 +146,6 @@ function isResourceDetailsOpenFor(resource: Resource) {
   return resourceDetailsVisible.value && selectedResource.value?.id === resource.id
 }
 
-onMounted(() => {
-  loadingTimer = setTimeout(() => {
-    isLoading.value = false
-  }, 450)
-})
-
-onUnmounted(() => {
-  if (loadingTimer) {
-    clearTimeout(loadingTimer)
-  }
-})
 </script>
 
 <template>
@@ -335,7 +200,7 @@ onUnmounted(() => {
           striped-rows
           scrollable
           state-storage="session"
-          state-key="cres-resources-table-state-v5"
+          state-key="cres-resources-table-state-v6"
           table-class="min-w-[76rem]"
           :table-props="{ 'aria-label': 'Lista de recursos educacionais' }"
           class="resources-table"
@@ -406,7 +271,7 @@ onUnmounted(() => {
 
           <template #empty>
             <div class="py-8 text-center text-slate-700">
-              Nenhum recurso encontrado. Altere a busca ou os filtros.
+              A lista de recursos ainda não está disponível para exibição.
             </div>
           </template>
 
