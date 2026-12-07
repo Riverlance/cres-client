@@ -169,10 +169,6 @@ export async function useCresResourcesDataApi(
   const resourceDetailsDialogId = 'cres-resource-detail-dialog'
   let resourceDetailsRequestId = 0
 
-  function isResourceDetailsOpenFor(resource: Resource) {
-    return resourceDetailsVisible.value && selectedResource.value?.id === resource.id
-  }
-
   async function retryLoadResources() {
     await Promise.all([resourceListAsyncData.refresh(), filterOptionsAsyncData.refresh()])
   }
@@ -198,7 +194,6 @@ export async function useCresResourcesDataApi(
 
   return {
     ageRangeValues,
-    formatAgeRange,
     hasLoadError,
     isLoading,
     licenses,
@@ -212,8 +207,7 @@ export async function useCresResourcesDataApi(
     retryLoadResources,
     selectedResource,
     themes,
-    totalRecords,
-    isResourceDetailsOpenFor
+    totalRecords
   }
 }
 
