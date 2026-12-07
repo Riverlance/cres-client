@@ -1,19 +1,20 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 import { FilterMatchMode } from '@primevue/core/api'
 import FilterSlashIcon from '@primevue/icons/filterslash'
 import SearchIcon from '@primevue/icons/search'
 import TimesIcon from '@primevue/icons/times'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
-import type { DataTableFilterMeta, DataTableFilterMetaData } from 'primevue/datatable'
+import type { DataTableFilterMeta, DataTableFilterMetaData, DataTableSortMeta } from 'primevue/datatable'
 import Dialog from 'primevue/dialog'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
 import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
-import { RANGE_WITHIN_FILTER_MODE, type NumericRange } from '../utils/rangeFilter'
+import { RANGE_WITHIN_FILTER_MODE, parseNumericRange, type NumericRange } from '../utils/rangeFilter'
+import { useCresResourcesApi, type ResourceApiRecord, type ResourceListQuery } from '../composables/useCresResourcesApi'
 
 useSeoMeta({
   title: 'Recursos | CRES',
@@ -44,35 +45,16 @@ interface ResourceFilters extends DataTableFilterMeta {
   license: DataTableFilterMetaData
 }
 
-const resources = ref<Resource[]>([])
-const themes = computed(() => [...new Set(resources.value.map((resource) => resource.theme))])
-const mediaTypes = computed(() => [...new Set(resources.value.map((resource) => resource.mediaType))])
-const licenses = computed(() => [...new Set(resources.value.map((resource) => resource.license))])
-const resourceRows = computed<ResourceRow[]>(() => resources.value.map((resource) => ({
-  ...resource,
-  ageRangeLabel: formatAgeRange(resource.ageRange)
-})))
-const ageRangeValues = computed(() => resources.value.map((resource) => resource.ageRange))
-const resourceFilterConfigs = computed(() => ({
-  title: { type: 'text' as const, columnName: 'título', placeholder: 'Filtrar título' },
-  theme: { type: 'select' as const, options: themes.value, columnName: 'tema', placeholder: 'Todos os temas' },
-  mediaType: { type: 'select' as const, options: mediaTypes.value, columnName: 'formato', placeholder: 'Todos os formatos' },
-  ageRange: {
-    type: 'range' as const,
-    values: ageRangeValues.value,
-    minimumLabel: 'Idade mínima',
-    maximumLabel: 'Idade máxima',
-    valueUnit: 'anos'
-  },
-  license: { type: 'select' as const, options: licenses.value, columnName: 'licença', placeholder: 'Todas as licenças' }
-}))
-const isLoading = ref(false)
+const resourceApi = useCresResourcesApi()
 const pageSize = ref(10)
 const firstRecord = ref(0)
+const multiSortMeta = ref<DataTableSortMeta[]>([])
 const resourceTable = ref<{ resetPageInput: () => void } | null>(null)
 const selectedResource = ref<Resource | null>(null)
 const resourceDetailsVisible = ref(false)
+const resourceDetailsError = ref(false)
 const resourceDetailsDialogId = 'cres-resource-detail-dialog'
+let resourceDetailsRequestId = 0
 
 const createFilters = (): ResourceFilters => ({
   global: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -88,9 +70,149 @@ const searchQuery = ref('')
 const hasSearchText = computed(() => searchQuery.value.trim().length > 0)
 const globalFilterFields: (keyof ResourceRow)[] = ['title', 'description', 'theme', 'mediaType', 'ageRangeLabel', 'license']
 const hasActiveFilters = computed(() => Boolean(filters.value.global.value || filters.value.title.value || filters.value.theme.value || filters.value.mediaType.value || filters.value.ageRange?.value || filters.value.license.value))
+const sortFieldMap: Record<string, string> = {
+  title: 'title',
+  theme: 'theme',
+  mediaType: 'media_type',
+  ageRangeLabel: 'age_range',
+  license: 'license'
+}
+
+function getTextFilterValue(field: 'global' | 'title' | 'theme' | 'mediaType' | 'license') {
+  const value = filters.value[field].value
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined
+}
+
+const requestParams = computed<ResourceListQuery>(() => {
+  const query: ResourceListQuery = {
+    page: Math.floor(firstRecord.value / pageSize.value) + 1,
+    page_size: pageSize.value
+  }
+  const search = getTextFilterValue('global')
+  const title = getTextFilterValue('title')
+  const theme = getTextFilterValue('theme')
+  const mediaType = getTextFilterValue('mediaType')
+  const license = getTextFilterValue('license')
+  const ageRange = parseNumericRange(filters.value.ageRange.value)
+  const sort = multiSortMeta.value.flatMap(({ field, order }) => {
+    const apiField = typeof field === 'string' ? sortFieldMap[field] : undefined
+
+    if (!apiField || (order !== 1 && order !== -1)) {
+      return []
+    }
+
+    return [`${apiField}:${order === 1 ? 'asc' : 'desc'}`]
+  })
+
+  if (search) query.search = search
+  if (title) query.title = title
+  if (theme) query.theme = theme
+  if (mediaType) query.media_type = mediaType
+  if (license) query.license = license
+  if (ageRange) {
+    query.age_min = ageRange[0]
+    query.age_max = ageRange[1]
+  }
+  if (sort.length > 0) query.sort = sort
+
+  return query
+})
+const requestParamsForFetch = ref<ResourceListQuery>({ ...requestParams.value })
+const isRequestDebouncing = ref(false)
+let requestParamsTimer: ReturnType<typeof setTimeout> | undefined
+
+watch(requestParams, (query) => {
+  if (requestParamsTimer) clearTimeout(requestParamsTimer)
+  isRequestDebouncing.value = true
+
+  requestParamsTimer = setTimeout(async () => {
+    requestParamsForFetch.value = query
+    await nextTick()
+    isRequestDebouncing.value = false
+  }, 250)
+})
+
+onScopeDispose(() => {
+  if (requestParamsTimer) clearTimeout(requestParamsTimer)
+})
+
+const resourceListRequest = useAsyncData(
+  'cres-resources-list',
+  (_nuxtApp, { signal }) => resourceApi.listResources(requestParamsForFetch.value, signal),
+  {
+    watch: [requestParamsForFetch],
+    default: () => ({ items: [], total: 0, page: 1, page_size: 10, total_pages: 0 })
+  }
+)
+const filterOptionsRequest = useAsyncData(
+  'cres-resource-filter-options',
+  () => resourceApi.getFilterOptions(),
+  {
+    default: () => ({
+      themes: [],
+      media_types: [],
+      licenses: [],
+      age_range: { min: null, max: null }
+    })
+  }
+)
+const [resourceListAsyncData, filterOptionsAsyncData] = await Promise.all([resourceListRequest, filterOptionsRequest])
+const resourceList = resourceListAsyncData.data
+const resourceListError = resourceListAsyncData.error
+const resourceListPending = resourceListAsyncData.pending
+const filterOptions = filterOptionsAsyncData.data
+const filterOptionsError = filterOptionsAsyncData.error
+const filterOptionsPending = filterOptionsAsyncData.pending
+const resources = computed<Resource[]>(() => {
+  if (resourceListError.value) return []
+
+  return (resourceList.value?.items ?? []).map(mapResource)
+})
+const resourceRows = computed<ResourceRow[]>(() => resources.value.map((resource) => ({
+  ...resource,
+  ageRangeLabel: formatAgeRange(resource.ageRange)
+})))
+const totalRecords = computed(() => resourceListError.value ? 0 : resourceList.value?.total ?? 0)
+const themes = computed(() => filterOptions.value?.themes ?? [])
+const mediaTypes = computed(() => filterOptions.value?.media_types ?? [])
+const licenses = computed(() => filterOptions.value?.licenses ?? [])
+const ageRangeValues = computed<NumericRange[]>(() => {
+  const minimum = filterOptions.value?.age_range.min
+  const maximum = filterOptions.value?.age_range.max
+
+  return minimum !== null && maximum !== null ? [[minimum, maximum]] : []
+})
+const resourceFilterConfigs = computed(() => ({
+  title: { type: 'text' as const, columnName: 'título', placeholder: 'Filtrar título' },
+  theme: { type: 'select' as const, options: themes.value, columnName: 'tema', placeholder: 'Todos os temas' },
+  mediaType: { type: 'select' as const, options: mediaTypes.value, columnName: 'formato', placeholder: 'Todos os formatos' },
+  ageRange: {
+    type: 'range' as const,
+    values: ageRangeValues.value,
+    minimumLabel: 'Idade mínima',
+    maximumLabel: 'Idade máxima',
+    valueUnit: 'anos'
+  },
+  license: { type: 'select' as const, options: licenses.value, columnName: 'licença', placeholder: 'Todas as licenças' }
+}))
+const isLoading = computed(() => isRequestDebouncing.value || resourceListPending.value || filterOptionsPending.value)
+const hasLoadError = computed(() => Boolean(resourceListError.value || filterOptionsError.value))
 
 function formatAgeRange([minimum, maximum]: NumericRange) {
   return `${minimum} a ${maximum} anos`
+}
+
+function mapResource(resource: ResourceApiRecord): Resource {
+  return {
+    id: resource.id,
+    title: resource.title,
+    description: resource.description,
+    theme: resource.theme,
+    mediaType: resource.media_type,
+    ageRange: resource.age_range,
+    link: resource.link,
+    license: resource.license
+  }
 }
 
 watch(() => filters.value.global.value, (value) => {
@@ -113,6 +235,10 @@ function resetPage() {
   firstRecord.value = 0
   resourceTable.value?.resetPageInput()
 }
+
+watch(filters, () => {
+  if (firstRecord.value !== 0) resetPage()
+}, { deep: true, flush: 'sync' })
 
 function applySearch() {
   const query = searchQuery.value.trim()
@@ -137,13 +263,31 @@ async function clearSearch() {
   document.getElementById('resource-search')?.focus()
 }
 
-function openResourceDetails(resource: Resource) {
-  selectedResource.value = resource
-  resourceDetailsVisible.value = true
-}
-
 function isResourceDetailsOpenFor(resource: Resource) {
   return resourceDetailsVisible.value && selectedResource.value?.id === resource.id
+}
+
+async function retryLoadResources() {
+  await Promise.all([resourceListAsyncData.refresh(), filterOptionsAsyncData.refresh()])
+}
+
+async function openResourceDetails(resource: Resource) {
+  const requestId = ++resourceDetailsRequestId
+  selectedResource.value = resource
+  resourceDetailsVisible.value = true
+  resourceDetailsError.value = false
+
+  try {
+    const resourceDetails = await resourceApi.getResource(resource.id)
+
+    if (requestId === resourceDetailsRequestId) {
+      selectedResource.value = mapResource(resourceDetails)
+    }
+  } catch {
+    if (requestId === resourceDetailsRequestId) {
+      resourceDetailsError.value = true
+    }
+  }
 }
 
 </script>
@@ -178,10 +322,18 @@ function isResourceDetailsOpenFor(resource: Resource) {
           Carregando recursos.
         </p>
 
+        <div v-if="hasLoadError" role="alert" class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-red-900">
+          <p>Não foi possível carregar os dados do catálogo. Tente novamente.</p>
+          <Button label="Tentar novamente" severity="danger" variant="outlined" :disabled="isLoading" @click="retryLoadResources" />
+        </div>
+
         <CresDataTable
           ref="resourceTable"
           v-model:filters="filters"
+          v-model:multi-sort-meta="multiSortMeta"
           :value="resourceRows"
+          :total-records="totalRecords"
+          lazy
           :rows-per-page-options="[5, 10, 20, 50, 100, 200, 500]"
           page-size-label="Recursos por página"
           record-label="recurso"
@@ -200,7 +352,7 @@ function isResourceDetailsOpenFor(resource: Resource) {
           striped-rows
           scrollable
           state-storage="session"
-          state-key="cres-resources-table-state-v6"
+          state-key="cres-resources-table-state-v7"
           table-class="min-w-[76rem]"
           :table-props="{ 'aria-label': 'Lista de recursos educacionais' }"
           class="resources-table"
@@ -271,7 +423,15 @@ function isResourceDetailsOpenFor(resource: Resource) {
 
           <template #empty>
             <div class="py-8 text-center text-slate-700">
-              A lista de recursos ainda não está disponível para exibição.
+              <template v-if="resourceListError">
+                Não foi possível carregar os recursos.
+              </template>
+              <template v-else-if="hasActiveFilters">
+                Nenhum recurso corresponde à busca ou aos filtros.
+              </template>
+              <template v-else>
+                Não há recursos disponíveis no momento.
+              </template>
             </div>
           </template>
 
@@ -383,6 +543,9 @@ function isResourceDetailsOpenFor(resource: Resource) {
             content: { class: 'min-h-0 overflow-y-auto' }
           }"
         >
+          <p v-if="resourceDetailsError" role="status" aria-live="polite" class="mb-4 text-sm text-red-800">
+            Não foi possível atualizar os detalhes. Os dados carregados na lista continuam exibidos.
+          </p>
           <div v-if="selectedResource" class="space-y-6">
             <p class="sr-only" tabindex="-1" autofocus>
               Detalhes do recurso: {{ selectedResource.title }}

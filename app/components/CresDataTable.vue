@@ -332,7 +332,7 @@ export default defineComponent({
           role: 'status',
           'aria-live': 'polite',
           'aria-atomic': 'true',
-          'aria-busy': isRangeFilterUpdating.value
+          'aria-busy': isRangeFilterUpdating.value || Boolean(attrs.loading)
         }, summary),
         h('div', { class: 'flex flex-wrap items-center gap-2' }, [
           h('div', { class: 'flex items-center gap-2' }, [
