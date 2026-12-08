@@ -14,6 +14,7 @@ const props = withDefaults(defineProps<{
 
 type PopupMenu = {
   toggle: (event: Event) => void
+  hide: () => void
 }
 
 const accessibilityMenu = ref<PopupMenu | null>(null)
@@ -22,20 +23,33 @@ const openUserWayWidget = () => {
   window.dispatchEvent(new Event('cres:userway-open'))
 }
 
-const enableVLibrasWidget = () => {
-  window.dispatchEvent(new Event('cres:vlibras-enable'))
-}
-
-const accessibilityMenuPassThrough: MenuPassThroughOptions = {
-  item: ({ context }) => ({
-    class: context.focused ? 'rounded-md outline outline-2 outline-blue-700 outline-offset-2' : undefined
-  })
+const toggleVLibrasWidget = () => {
+  window.dispatchEvent(new Event('cres:vlibras-toggle'))
 }
 
 const accessibilityMenuItems: MenuItem[] = [
   { label: 'UserWay (Ctrl+U)', displayLabel: 'UserWay', shortcut: 'Ctrl+U', command: openUserWayWidget },
-  { label: 'VLibras', command: enableVLibrasWidget }
+  { label: 'VLibras (Ctrl+I)', displayLabel: 'VLibras', shortcut: 'Ctrl+I', command: toggleVLibrasWidget }
 ]
+
+const activateAccessibilityMenuItem = (item: MenuItem, event: MouseEvent) => {
+  if (typeof item.disabled === 'function' ? item.disabled() : item.disabled) return
+
+  item.command?.({ originalEvent: event, item })
+  accessibilityMenu.value?.hide()
+}
+
+const accessibilityMenuPassThrough: MenuPassThroughOptions = {
+  item: ({ context }) => ({
+    class: context.focused ? 'rounded-md outline outline-2 outline-blue-700 outline-offset-2' : undefined,
+    onClick: (event: MouseEvent) => {
+      const itemElement = event.currentTarget
+      if (context.disabled || !(itemElement instanceof HTMLElement) || event.target !== itemElement) return
+
+      itemElement.querySelector<HTMLButtonElement>('[data-cres-accessibility-action]')?.click()
+    }
+  })
+}
 </script>
 
 <template>
@@ -72,7 +86,7 @@ const accessibilityMenuItems: MenuItem[] = [
           <template #icon>
             <svg
               aria-hidden="true"
-              class="size-6"
+              class="pointer-events-none size-6"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -96,10 +110,17 @@ const accessibilityMenuItems: MenuItem[] = [
           @hide="isAccessibilityMenuOpen = false"
         >
           <template #item="{ item, label, props: menuItemProps }">
-            <a v-bind="menuItemProps.action" class="flex min-h-11 items-center justify-between gap-6 rounded-md px-3 py-2 text-slate-900">
-              <span>{{ item.displayLabel ?? label }}</span>
-              <kbd v-if="item.shortcut" class="rounded bg-slate-100 px-2 py-1 text-xs font-medium text-slate-800">{{ item.shortcut }}</kbd>
-            </a>
+            <Button
+              v-bind="menuItemProps.action"
+              type="button"
+              text
+              data-cres-accessibility-action
+              class="!flex !min-h-11 !w-full !items-center !justify-between !gap-6 !rounded-md !px-3 !py-2 !text-left !text-slate-900 hover:!bg-slate-100"
+              @click.stop="activateAccessibilityMenuItem(item, $event)"
+            >
+              <span class="pointer-events-none">{{ item.displayLabel ?? label }}</span>
+              <kbd v-if="item.shortcut" class="pointer-events-none rounded bg-slate-100 px-2 py-1 text-xs font-medium text-slate-800">{{ item.shortcut }}</kbd>
+            </Button>
           </template>
         </Menu>
       </nav>
