@@ -34,18 +34,6 @@ const {
 
 <template>
   <div class="min-h-screen bg-white font-sans text-slate-900 scheme-light">
-    <Button
-      as="a"
-      href="#conteudo"
-      label="Ir para o conteúdo principal"
-      link
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-blue-800 focus:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-    />
-
-    <header>
-      <CresTopNavigation active-page="resources" />
-    </header>
-
     <main id="conteudo" tabindex="-1" class="mx-auto w-full max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
       <section aria-labelledby="titulo-recursos">
         <div class="mb-6 max-w-3xl">

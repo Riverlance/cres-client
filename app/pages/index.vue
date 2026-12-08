@@ -85,14 +85,6 @@ onUnmounted(() => {
 
 <template>
   <div id="inicio" class="min-h-screen bg-white font-sans text-slate-900 scheme-light">
-    <Button
-      as="a"
-      href="#conteudo"
-      label="Ir para o conteúdo principal"
-      link
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-blue-800 focus:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-    />
-
     <header class="relative isolate overflow-hidden bg-blue-950 text-white">
       <img
         ref="bannerImage"
@@ -105,7 +97,7 @@ onUnmounted(() => {
       <div class="absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/90 via-blue-950/70 to-blue-950/20" />
 
       <div class="relative">
-        <CresTopNavigation active-page="home" variant="overlay" />
+        <div aria-hidden="true" class="h-36 sm:h-20" />
         <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
           <div class="max-w-3xl">
             <h1 id="titulo-principal" class="text-4xl font-bold leading-tight tracking-tight text-white text-shadow-[0_4px_6px_rgb(0_0_0_/_70%)] sm:text-5xl lg:text-6xl">
