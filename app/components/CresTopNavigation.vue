@@ -54,7 +54,7 @@ const accessibilityMenuPassThrough: MenuPassThroughOptions = {
 </script>
 
 <template>
-  <div :class="['border-b border-white/15 transition-colors duration-250', props.variant === 'overlay' ? 'bg-green-950/70' : 'bg-sky-800']">
+  <div :class="['border-b border-white/15 transition-colors duration-250', props.variant === 'overlay' ? 'bg-green-950/70' : 'bg-[#0369A1]']">
     <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
       <NuxtLink
         to="/"
