@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
 import type { MenuItem } from 'primevue/menuitem'
+import type { MenuPassThroughOptions } from 'primevue/menu'
 
 const props = withDefaults(defineProps<{
   activePage?: 'home' | 'resources'
@@ -21,8 +22,14 @@ const openUserWayWidget = () => {
   window.dispatchEvent(new Event('cres:userway-open'))
 }
 
+const accessibilityMenuPassThrough: MenuPassThroughOptions = {
+  item: ({ context }) => ({
+    class: context.focused ? 'rounded-md outline outline-2 outline-blue-700 outline-offset-2' : undefined
+  })
+}
+
 const accessibilityMenuItems: MenuItem[] = [
-  { label: 'UserWay', command: openUserWayWidget },
+  { label: 'UserWay (Ctrl+U)', displayLabel: 'UserWay', shortcut: 'Ctrl+U', command: openUserWayWidget },
   { label: 'VLibras' }
 ]
 </script>
@@ -79,10 +86,18 @@ const accessibilityMenuItems: MenuItem[] = [
           id="cres-accessibility-menu"
           ref="accessibilityMenu"
           :model="accessibilityMenuItems"
+          :pt="accessibilityMenuPassThrough"
           popup
           @show="isAccessibilityMenuOpen = true"
           @hide="isAccessibilityMenuOpen = false"
-        />
+        >
+          <template #item="{ item, label, props: menuItemProps }">
+            <a v-bind="menuItemProps.action" class="flex min-h-11 items-center justify-between gap-6 rounded-md px-3 py-2 text-slate-900">
+              <span>{{ item.displayLabel ?? label }}</span>
+              <kbd v-if="item.shortcut" class="rounded bg-slate-100 px-2 py-1 text-xs font-medium text-slate-800">{{ item.shortcut }}</kbd>
+            </a>
+          </template>
+        </Menu>
       </nav>
     </div>
   </div>
