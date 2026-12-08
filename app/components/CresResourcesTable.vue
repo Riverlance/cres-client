@@ -112,7 +112,7 @@ async function clearSearch() {
     :value="resources"
     :total-records="totalRecords"
     lazy
-    :rows-per-page-options="[5, 10, 20, 50, 100, 200, 500]"
+    :rows-per-page-options="[1, 2, 3, 5, 10, 20, 50, 100, 200, 500]"
     page-size-label="Recursos por página"
     record-label="recurso"
     record-label-plural="recursos"
