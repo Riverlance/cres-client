@@ -22,6 +22,10 @@ const openUserWayWidget = () => {
   window.dispatchEvent(new Event('cres:userway-open'))
 }
 
+const enableVLibrasWidget = () => {
+  window.dispatchEvent(new Event('cres:vlibras-enable'))
+}
+
 const accessibilityMenuPassThrough: MenuPassThroughOptions = {
   item: ({ context }) => ({
     class: context.focused ? 'rounded-md outline outline-2 outline-blue-700 outline-offset-2' : undefined
@@ -30,7 +34,7 @@ const accessibilityMenuPassThrough: MenuPassThroughOptions = {
 
 const accessibilityMenuItems: MenuItem[] = [
   { label: 'UserWay (Ctrl+U)', displayLabel: 'UserWay', shortcut: 'Ctrl+U', command: openUserWayWidget },
-  { label: 'VLibras' }
+  { label: 'VLibras', command: enableVLibrasWidget }
 ]
 </script>
 
