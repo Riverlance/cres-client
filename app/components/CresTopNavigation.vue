@@ -54,7 +54,7 @@ const accessibilityMenuPassThrough: MenuPassThroughOptions = {
 </script>
 
 <template>
-  <div :class="['border-b border-white/15', props.variant === 'overlay' ? 'bg-green-950/70' : 'bg-sky-800']">
+  <div :class="['border-b border-white/15 transition-colors duration-250', props.variant === 'overlay' ? 'bg-green-950/70' : 'bg-sky-800']">
     <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
       <NuxtLink
         to="/"
@@ -62,12 +62,12 @@ const accessibilityMenuPassThrough: MenuPassThroughOptions = {
         :aria-current="props.activePage === 'home' ? 'page' : undefined"
         class="flex items-center gap-3 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
       >
-        <span :class="['flex size-12 shrink-0 items-center justify-center rounded-xl', props.variant === 'overlay' ? 'bg-[#34a853] text-green-950' : 'bg-[#34a853] text-sky-950']" aria-hidden="true">
+        <span :class="['flex size-12 shrink-0 items-center justify-center rounded-xl transition-colors duration-250', props.variant === 'overlay' ? 'bg-[#34a853] text-green-950' : 'bg-[#34a853] text-sky-950']" aria-hidden="true">
           <Flower class="size-12" />
         </span>
         <span>
           <span class="block text-xl font-bold tracking-wide text-white">CRES</span>
-          <span :class="['block text-sm', props.variant === 'overlay' ? 'text-green-50' : 'text-sky-50']">Catálogo de Recursos Educacionais sobre Sustentabilidade</span>
+          <span :class="['block text-sm transition-colors duration-250', props.variant === 'overlay' ? 'text-green-50' : 'text-sky-50']">Catálogo de Recursos Educacionais sobre Sustentabilidade</span>
         </span>
       </NuxtLink>
 
