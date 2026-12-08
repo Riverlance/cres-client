@@ -17,8 +17,12 @@ type PopupMenu = {
 
 const accessibilityMenu = ref<PopupMenu | null>(null)
 const isAccessibilityMenuOpen = ref(false)
+const openUserWayWidget = () => {
+  window.dispatchEvent(new Event('cres:userway-open'))
+}
+
 const accessibilityMenuItems: MenuItem[] = [
-  { label: 'UserWay' },
+  { label: 'UserWay', command: openUserWayWidget },
   { label: 'VLibras' }
 ]
 </script>

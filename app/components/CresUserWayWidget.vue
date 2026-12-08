@@ -5,6 +5,27 @@ useHead({
       key: 'userway-widget',
       tagPosition: 'bodyClose',
       innerHTML: `(function(d){
+      var userWayInstance = null;
+      var shouldOpenWidget = false;
+
+      d.addEventListener("userway:init_completed", function(event){
+        userWayInstance = event.detail.userWayInstance;
+        userWayInstance.iconVisibilityOff();
+
+        if (shouldOpenWidget) {
+          userWayInstance.widgetOpen();
+          shouldOpenWidget = false;
+        }
+      });
+
+      window.addEventListener("cres:userway-open", function(){
+        if (userWayInstance) {
+          userWayInstance.widgetOpen();
+        } else {
+          shouldOpenWidget = true;
+        }
+      });
+
       var s = d.createElement("script");
       /* uncomment the following line to override default position*/
       /* s.setAttribute("data-position", 3);*/
