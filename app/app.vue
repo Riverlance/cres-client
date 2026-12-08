@@ -37,5 +37,6 @@ const skipLinkHiddenStyle: CSSProperties = {
       />
     </header>
     <NuxtPage />
+    <CresFooter />
   </div>
 </template>

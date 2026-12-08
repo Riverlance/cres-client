@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
-import ArrowUpIcon from '@primevue/icons/arrowup'
-import Button from 'primevue/button'
 import Card from 'primevue/card'
 import Tag from 'primevue/tag'
 
@@ -160,19 +158,5 @@ onUnmounted(() => {
         </div>
       </section>
     </main>
-
-    <footer class="border-t border-slate-200 bg-slate-50">
-      <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-        <div>
-          <p class="font-semibold text-slate-800">CRES</p>
-          <p class="text-sm text-slate-600">Catálogo de Recursos Educacionais sobre Sustentabilidade</p>
-        </div>
-        <Button as="a" href="#inicio" label="Voltar ao início" link>
-          <template #icon>
-            <ArrowUpIcon aria-hidden="true" />
-          </template>
-        </Button>
-      </div>
-    </footer>
   </div>
 </template>
