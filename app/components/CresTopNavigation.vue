@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Flower } from '@lucide/vue'
+import { CirclePersonArmsSpread, Flower } from '@lucide/vue'
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
 import type { MenuItem } from 'primevue/menuitem'
@@ -87,20 +87,7 @@ const accessibilityMenuPassThrough: MenuPassThroughOptions = {
           @click="accessibilityMenu?.toggle($event)"
         >
           <template #icon>
-            <svg
-              aria-hidden="true"
-              class="pointer-events-none size-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="m15 17-3-3m-4-4s2 1 4 1 4-1 4-1m-7 7 3-3v-3" />
-              <circle cx="12" cy="12" r="10" />
-              <circle cx="12" cy="7" r=".5" fill="currentColor" />
-            </svg>
+            <CirclePersonArmsSpread aria-hidden="true" class="pointer-events-none size-6" />
           </template>
         </Button>
         <Menu
