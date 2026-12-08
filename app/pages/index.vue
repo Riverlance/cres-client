@@ -97,7 +97,7 @@ onUnmounted(() => {
       <div class="absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/90 via-blue-950/70 to-blue-950/20" />
 
       <div class="relative">
-        <div aria-hidden="true" class="h-36 sm:h-20" />
+        <div aria-hidden="true" class="h-48 min-[22rem]:h-36 sm:h-20" />
         <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
           <div class="max-w-3xl">
             <h1 id="titulo-principal" class="text-4xl font-bold leading-tight tracking-tight text-white text-shadow-[0_4px_6px_rgb(0_0_0_/_70%)] sm:text-5xl lg:text-6xl">
