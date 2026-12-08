@@ -7,9 +7,9 @@ import type { MenuPassThroughOptions } from 'primevue/menu'
 
 const props = withDefaults(defineProps<{
   activePage?: 'home' | 'resources'
-  variant?: 'overlay' | 'solid'
+  variant?: 'overlay' | 'blue'
 }>(), {
-  variant: 'solid'
+  variant: 'blue'
 })
 
 type PopupMenu = {
@@ -53,7 +53,7 @@ const accessibilityMenuPassThrough: MenuPassThroughOptions = {
 </script>
 
 <template>
-  <div :class="['border-b border-white/15', props.variant === 'overlay' ? 'bg-green-950/70' : 'bg-green-950']">
+  <div :class="['border-b border-white/15', props.variant === 'overlay' ? 'bg-green-950/70' : 'bg-sky-800']">
     <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
       <NuxtLink
         to="/"
@@ -61,10 +61,10 @@ const accessibilityMenuPassThrough: MenuPassThroughOptions = {
         :aria-current="props.activePage === 'home' ? 'page' : undefined"
         class="flex items-center gap-3 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
       >
-        <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-lime-300 text-xl font-bold text-green-950" aria-hidden="true">C</span>
+        <span :class="['flex size-12 shrink-0 items-center justify-center rounded-xl text-xl font-bold', props.variant === 'overlay' ? 'bg-lime-300 text-green-950' : 'bg-sky-300 text-sky-950']" aria-hidden="true">C</span>
         <span>
           <span class="block text-xl font-bold tracking-wide text-white">CRES</span>
-          <span class="block text-sm text-green-50">Catálogo de Recursos Educacionais sobre Sustentabilidade</span>
+          <span :class="['block text-sm', props.variant === 'overlay' ? 'text-green-50' : 'text-sky-50']">Catálogo de Recursos Educacionais sobre Sustentabilidade</span>
         </span>
       </NuxtLink>
 
