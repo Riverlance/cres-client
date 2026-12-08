@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { Flower } from '@lucide/vue'
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
 import type { MenuItem } from 'primevue/menuitem'
@@ -61,7 +62,9 @@ const accessibilityMenuPassThrough: MenuPassThroughOptions = {
         :aria-current="props.activePage === 'home' ? 'page' : undefined"
         class="flex items-center gap-3 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
       >
-        <span :class="['flex size-12 shrink-0 items-center justify-center rounded-xl text-xl font-bold', props.variant === 'overlay' ? 'bg-lime-300 text-green-950' : 'bg-sky-300 text-sky-950']" aria-hidden="true">C</span>
+        <span :class="['flex size-12 shrink-0 items-center justify-center rounded-xl', props.variant === 'overlay' ? 'bg-[#34a853] text-green-950' : 'bg-[#34a853] text-sky-950']" aria-hidden="true">
+          <Flower class="size-12" />
+        </span>
         <span>
           <span class="block text-xl font-bold tracking-wide text-white">CRES</span>
           <span :class="['block text-sm', props.variant === 'overlay' ? 'text-green-50' : 'text-sky-50']">Catálogo de Recursos Educacionais sobre Sustentabilidade</span>
