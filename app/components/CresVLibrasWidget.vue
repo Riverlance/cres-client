@@ -28,6 +28,13 @@ let pendingWidgetObserver: MutationObserver | null = null
 const getVLibrasWindow = () => window as VLibrasWindow
 const getVLibrasWidget = () => getVLibrasWindow().VLibrasWidget
 const getVLibrasAppRoot = () => document.getElementById(VLIBRAS_APP_ROOT_ID)
+const getVLibrasAppContent = () => getVLibrasAppRoot()?.shadowRoot?.getElementById(VLIBRAS_APP_CONTENT_ID)
+const isVLibrasAppOpen = () => {
+  const appContent = getVLibrasAppContent()
+  if (appContent) return !appContent.hasAttribute('inert')
+
+  return getVLibrasAppRoot()?.dataset.active === 'true'
+}
 const getVLibrasAccessHost = () => {
   const initButton = getVLibrasWidget()?.initBtn
   const shadowRoot = initButton?.getRootNode()
@@ -61,7 +68,7 @@ const stopPendingWidgetObserver = () => {
 
 const dispatchVLibrasClose = () => {
   const appRoot = getVLibrasAppRoot()
-  const appContent = appRoot?.shadowRoot?.getElementById(VLIBRAS_APP_CONTENT_ID)
+  const appContent = getVLibrasAppContent()
   if (!appRoot || !appContent) return false
 
   appContent.dispatchEvent(new KeyboardEvent('keydown', {
@@ -183,15 +190,16 @@ const openVLibrasWidget = () => {
   if (!widget?.initBtn) return
 
   const appRoot = getVLibrasAppRoot()
-  if (appRoot?.dataset.active === 'true') {
+  if (isVLibrasAppOpen()) {
     isVLibrasOpening = false
     return
   }
   if (isVLibrasOpening) return
 
+  if (appRoot?.dataset.active === 'true') appRoot.dataset.active = 'false'
   isVLibrasOpening = true
-  observePendingWidget()
   showVLibrasApp()
+  observePendingWidget()
   showVLibrasAccessButton()
   widget.initBtn.click()
   hideVLibrasAccessButton()
@@ -206,9 +214,7 @@ const closeVLibrasWidget = () => {
 
 const handleToggleVLibras = () => {
   const appRoot = getVLibrasAppRoot()
-  const isCurrentlyOpen = appRoot
-    ? appRoot.dataset.active === 'true' || isVLibrasOpening
-    : isVLibrasVisible
+  const isCurrentlyOpen = isVLibrasAppOpen() || isVLibrasOpening || (!appRoot && isVLibrasVisible)
   isVLibrasVisible = !isCurrentlyOpen
 
   void ensureVLibrasScript()
