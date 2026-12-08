@@ -1,10 +1,26 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+import Button from 'primevue/button'
+import Menu from 'primevue/menu'
+import type { MenuItem } from 'primevue/menuitem'
+
 const props = withDefaults(defineProps<{
   activePage?: 'home' | 'resources'
   variant?: 'overlay' | 'solid'
 }>(), {
   variant: 'solid'
 })
+
+type PopupMenu = {
+  toggle: (event: Event) => void
+}
+
+const accessibilityMenu = ref<PopupMenu | null>(null)
+const isAccessibilityMenuOpen = ref(false)
+const accessibilityMenuItems: MenuItem[] = [
+  { label: 'UserWay' },
+  { label: 'VLibras' }
+]
 </script>
 
 <template>
@@ -27,6 +43,42 @@ const props = withDefaults(defineProps<{
         <NuxtLink to="/#temas" class="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-white underline-offset-4 hover:bg-white/10 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300">Temas</NuxtLink>
         <NuxtLink to="/#sobre" class="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-white underline-offset-4 hover:bg-white/10 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300">O projeto</NuxtLink>
         <NuxtLink to="/recursos" :aria-current="props.activePage === 'resources' ? 'page' : undefined" :class="['inline-flex min-h-11 items-center rounded-md px-3 py-2 text-white underline-offset-4 hover:bg-white/10 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300', props.activePage === 'resources' ? 'bg-white/10 font-semibold underline' : '']">Recursos</NuxtLink>
+        <Button
+          type="button"
+          text
+          rounded
+          aria-label="Recursos de acessibilidade"
+          aria-haspopup="menu"
+          aria-controls="cres-accessibility-menu"
+          :aria-expanded="isAccessibilityMenuOpen"
+          class="!flex !size-11 !items-center !justify-center !border-0 !bg-transparent !p-0 !text-white hover:!bg-white/10 focus-visible:!outline focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-lime-300"
+          @click="accessibilityMenu?.toggle($event)"
+        >
+          <template #icon>
+            <svg
+              aria-hidden="true"
+              class="size-6"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m15 17-3-3m-4-4s2 1 4 1 4-1 4-1m-7 7 3-3v-3" />
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="7" r=".5" fill="currentColor" />
+            </svg>
+          </template>
+        </Button>
+        <Menu
+          id="cres-accessibility-menu"
+          ref="accessibilityMenu"
+          :model="accessibilityMenuItems"
+          popup
+          @show="isAccessibilityMenuOpen = true"
+          @hide="isAccessibilityMenuOpen = false"
+        />
       </nav>
     </div>
   </div>
