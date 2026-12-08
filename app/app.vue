@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, type CSSProperties } from 'vue'
 
-const route = useRoute()
 const isSkipLinkFocused = ref(false)
 const skipLinkHiddenStyle: CSSProperties = {
   position: 'absolute',
@@ -30,12 +29,7 @@ const skipLinkHiddenStyle: CSSProperties = {
     >
       Ir para o conteúdo principal
     </a>
-    <header :class="route.path === '/' ? 'absolute inset-x-0 top-0 z-30' : 'relative z-30'">
-      <CresTopNavigation
-        :active-page="route.path === '/' ? 'home' : route.path === '/recursos' ? 'resources' : undefined"
-        :variant="route.path === '/' ? 'overlay' : 'blue'"
-      />
-    </header>
+    <CresHeader />
     <NuxtPage />
     <CresFooter />
   </div>
