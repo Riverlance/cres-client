@@ -120,10 +120,6 @@ const initializeVLibrasWidget = () => {
 
   new globalWindow.VLibras.Widget(VLIBRAS_BASE_URL, VLIBRAS_DEFAULT_LOGO_CONFIG_URL)
 
-  if (document.readyState === 'complete' && typeof window.onload === 'function') {
-    window.onload.call(window, new Event('load'))
-  }
-
   if (!globalWindow.VLibrasWidget?.initBtn) {
     throw new Error('VLibras access button is unavailable')
   }
