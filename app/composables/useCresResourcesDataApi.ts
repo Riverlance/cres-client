@@ -116,6 +116,7 @@ export async function useCresResourcesDataApi(
     'cres-resources-list',
     (_nuxtApp, { signal }) => resourceApi.listResources(requestParamsForFetch.value, signal),
     {
+      lazy: true,
       watch: [requestParamsForFetch],
       default: () => ({ items: [], total: 0, page: 1, page_size: 10, total_pages: 0 })
     }
@@ -124,6 +125,7 @@ export async function useCresResourcesDataApi(
     'cres-resource-filter-options',
     () => resourceApi.getFilterOptions(),
     {
+      lazy: true,
       default: () => ({
         themes: [],
         media_types: [],
